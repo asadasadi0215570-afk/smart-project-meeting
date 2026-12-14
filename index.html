@@ -17,29 +17,22 @@ color:#172033
 }
 
 header{
-background:#142b4a;
+background:linear-gradient(120deg,#102541,#1769aa);
 color:white;
-padding:22px;
+padding:25px;
 text-align:center
 }
 
-header h1{
-margin:0 0 8px;
-font-size:23px
-}
+header h1{margin:0 0 10px;font-size:24px}
 
-main{
-max-width:1000px;
-margin:25px auto;
-padding:0 15px
-}
+main{max-width:1050px;margin:25px auto;padding:0 15px}
 
 .panel{
 background:white;
-border-radius:14px;
+border-radius:15px;
 padding:20px;
 margin-bottom:18px;
-box-shadow:0 3px 14px #0000000c
+box-shadow:0 3px 16px #0000000c
 }
 
 .agents{
@@ -51,21 +44,19 @@ gap:15px
 .agent{
 border:1px solid #dce4ef;
 border-radius:12px;
-padding:17px
+padding:17px;
+background:#fbfdff
 }
 
-.agent h3{margin:0 0 8px}
+.agent h3{margin:0 0 10px}
 
 .agent p{
 color:#667085;
 font-size:13px;
-line-height:1.8
+line-height:1.9
 }
 
-button,select,input{
-font-family:inherit;
-font-size:14px
-}
+button,input,select{font-family:inherit;font-size:14px}
 
 button{
 border:0;
@@ -78,25 +69,23 @@ transition:.2s
 }
 
 button:hover{filter:brightness(1.1)}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.45;cursor:not-allowed}
 
 button.secondary{background:#64748b}
 button.danger{background:#c0392b}
 button.success{background:#168653}
+button.purple{background:#7045a5}
 
 input,select{
 width:100%;
 padding:12px;
 border:1px solid #ccd5e1;
 border-radius:9px;
-margin:7px 0 13px;
+margin:7px 0 15px;
 background:white
 }
 
-label{
-font-size:13px;
-font-weight:bold
-}
+label{font-size:13px;font-weight:bold}
 
 .controls{
 display:flex;
@@ -105,17 +94,19 @@ flex-wrap:wrap;
 margin-top:12px
 }
 
+.controls button{flex:1;min-width:130px}
+
 #status{
-padding:12px;
+padding:13px;
 border-radius:9px;
 background:#eef4fb;
-margin-top:12px;
+margin-top:15px;
 font-size:13px;
-line-height:1.8
+line-height:2
 }
 
 #conversation{
-height:320px;
+height:350px;
 overflow:auto;
 background:#f8fafc;
 border:1px solid #e4eaf1;
@@ -140,38 +131,53 @@ overflow-wrap:anywhere
 .small{
 font-size:12px;
 color:#667085;
-line-height:1.8
+line-height:1.9
 }
 
-.voice-indicator{
-display:none;
+.indicator{
+display:flex;
 align-items:center;
-gap:8px;
-color:#c0392b;
+gap:9px;
+margin-top:14px;
 font-size:13px;
-margin-top:10px
+color:#64748b
 }
 
-.voice-indicator.active{display:flex}
-
-.voice-dot{
+.dot{
 width:10px;
 height:10px;
 border-radius:50%;
-background:#e74c3c;
-animation:pulse 1s infinite
+background:#94a3b8
+}
+
+.dot.active{
+background:#16a36a;
+box-shadow:0 0 0 5px #16a36a22;
+animation:pulse 1.3s infinite
 }
 
 @keyframes pulse{
-0%{transform:scale(1);opacity:1}
-50%{transform:scale(1.5);opacity:.5}
-100%{transform:scale(1);opacity:1}
+50%{box-shadow:0 0 0 9px #16a36a08}
+}
+
+.connection{
+display:inline-block;
+padding:6px 11px;
+border-radius:20px;
+background:#edf2f7;
+font-size:12px;
+margin-top:10px
+}
+
+.connection.online{
+background:#e3f7ec;
+color:#168653
 }
 
 @media(max-width:650px){
 .agents{grid-template-columns:1fr}
 header h1{font-size:19px}
-.controls button{flex:1}
+.controls button{min-width:100%}
 }
 </style>
 </head>
@@ -180,7 +186,10 @@ header h1{font-size:19px}
 
 <header>
 <h1>جلسه هوشمند مدیریت پروژه</h1>
-<div>دستیار هوشمند برنامه‌ریزی و تحلیل پروژه‌ها</div>
+<div>دستیار صوتی هوشمند برنامه‌ریزی و تحلیل پروژه‌ها</div>
+<div id="connectionBadge" class="connection">
+اتصال برقرار نشده
+</div>
 </header>
 
 <main>
@@ -193,16 +202,16 @@ header h1{font-size:19px}
 <div class="agent">
 <h3>📅 ایجنت برنامه‌ریزی و زمان‌بندی</h3>
 <p>
-بررسی پیشرفت، تأخیر، انحراف برنامه، ریسک‌ها
-و وضعیت زمان‌بندی پروژه‌ها.
+تحلیل پیشرفت، تأخیرات، انحراف برنامه،
+ریسک‌ها و وضعیت زمان‌بندی پروژه‌ها.
 </p>
 </div>
 
 <div class="agent">
 <h3>📊 ایجنت اطلاعات و تحلیل</h3>
 <p>
-پاسخ به پرسش‌های اطلاعاتی، آمار، گزارش‌ها،
-مقایسه و وضعیت پروژه‌ها.
+آمار پروژه‌ها، گزارش مدیریتی، اطلاعات
+پروژه‌ها، مقایسه و تحلیل عملکرد.
 </p>
 </div>
 
@@ -210,10 +219,10 @@ header h1{font-size:19px}
 </section>
 
 <section class="panel">
+
 <h2>تنظیمات اتصال</h2>
 
-<label>آدرس Webhook ایجنت‌های پروژه در n8n</label>
-
+<label>Webhook اصلی Project Agent</label>
 <input
 id="webhookUrl"
 type="url"
@@ -221,46 +230,43 @@ value="https://akbari021.app.n8n.cloud/webhook/project-agent"
 dir="ltr"
 >
 
+<label>Webhook دریافت توکن صوتی</label>
+<input
+id="tokenWebhookUrl"
+type="url"
+value="https://akbari021.app.n8n.cloud/webhook/meeting-token"
+dir="ltr"
+>
+
 <div class="controls">
-<button onclick="saveSettings()">ذخیره آدرس</button>
-<button class="secondary" onclick="testConnection()">تست اتصال</button>
+<button onclick="saveSettings()">ذخیره تنظیمات</button>
 </div>
 
 <p class="small">
-آدرس در مرورگر ذخیره می‌شود و نیازی به وارد کردن کلید API نیست.
+کلید اصلی OpenAI فقط در Credential مربوط به n8n نگهداری می‌شود.
 </p>
+
 </section>
 
 <section class="panel">
 
 <h2>مدیریت جلسه صوتی</h2>
 
-<label>انتخاب ایجنت برای پاسخ‌گویی</label>
+<label>انتخاب ایجنت پروژه</label>
 
 <select id="agent">
 <option value="scheduler">ایجنت برنامه‌ریزی و زمان‌بندی</option>
 <option value="information">ایجنت اطلاعات و تحلیل</option>
 </select>
 
-<label>متن پرسش یا دستور جلسه</label>
-
-<input
-id="messageInput"
-placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌بندی عقب هستند؟"
->
-
 <div class="controls">
 
-<button id="sendBtn" onclick="sendMessage()">
-ارسال پرسش
+<button id="startBtn" class="success" onclick="startRealtime()">
+🎙 شروع مکالمه صوتی
 </button>
 
-<button id="micBtn" class="success" onclick="startListening()">
-🎙 شروع صحبت
-</button>
-
-<button id="stopMicBtn" class="danger" onclick="stopListening()" disabled>
-پایان صحبت و ارسال
+<button id="stopBtn" class="danger" onclick="stopRealtime()" disabled>
+پایان مکالمه
 </button>
 
 <button class="secondary" onclick="stopSpeaking()">
@@ -269,9 +275,22 @@ placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌
 
 </div>
 
-<div id="voiceIndicator" class="voice-indicator">
-<span class="voice-dot"></span>
-در حال شنیدن صدای شما...
+<div class="indicator">
+<span id="voiceDot" class="dot"></span>
+<span id="voiceState">میکروفون غیرفعال است</span>
+</div>
+
+<label>ارسال پرسش متنی</label>
+
+<input
+id="messageInput"
+placeholder="مثلاً تعداد کل پروژه‌ها چقدر است؟"
+>
+
+<div class="controls">
+<button id="sendBtn" onclick="sendMessage()">
+ارسال پرسش متنی
+</button>
 </div>
 
 <div id="status">
@@ -279,8 +298,8 @@ placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌
 </div>
 
 <p class="small">
-برای صحبت طولانی، مکث بین جملات مشکلی ایجاد نمی‌کند.
-پس از اتمام صحبت، دکمه «پایان صحبت و ارسال» را بزنید.
+برای مکالمه صوتی، دکمه شروع را بزنید و اجازه دسترسی
+به میکروفون را بدهید. پاسخ‌ها به‌صورت صوتی پخش می‌شوند.
 </p>
 
 </section>
@@ -305,15 +324,21 @@ placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌
 
 const $ = id => document.getElementById(id);
 
-let recognition = null;
-let listening = false;
-let requestInProgress = false;
+const DEFAULT_PROJECT_URL =
+"https://akbari021.app.n8n.cloud/webhook/project-agent";
 
-let manualStop = false;
-let shouldRestart = false;
-let finalTranscript = "";
-let restartTimer = null;
-let recognitionError = null;
+const DEFAULT_TOKEN_URL =
+"https://akbari021.app.n8n.cloud/webhook/meeting-token";
+
+let pc = null;
+let dc = null;
+let localStream = null;
+let remoteAudio = null;
+
+let connected = false;
+let busy = false;
+let requestInProgress = false;
+let activeCallId = null;
 
 let sessionId =
 localStorage.getItem("meetingSession") ||
@@ -322,44 +347,69 @@ localStorage.getItem("meetingSession") ||
 localStorage.setItem("meetingSession",sessionId);
 
 
-/* تنظیم اولیه آدرس Webhook */
+/* تنظیمات */
 
 $("webhookUrl").value =
-localStorage.getItem("projectWebhook") ||
-"https://akbari021.app.n8n.cloud/webhook/project-agent";
+localStorage.getItem("projectWebhook") || DEFAULT_PROJECT_URL;
+
+$("tokenWebhookUrl").value =
+localStorage.getItem("tokenWebhook") || DEFAULT_TOKEN_URL;
 
 
-/* نمایش وضعیت */
+function saveSettings(){
+
+const project = $("webhookUrl").value.trim();
+const token = $("tokenWebhookUrl").value.trim();
+
+if(!project.startsWith("https://") ||
+!token.startsWith("https://")){
+
+setStatus("آدرس Webhook باید با https شروع شود.");
+return false;
+
+}
+
+localStorage.setItem("projectWebhook",project);
+localStorage.setItem("tokenWebhook",token);
+
+setStatus("تنظیمات ذخیره شدند.");
+
+return true;
+
+}
+
 
 function setStatus(text){
 $("status").textContent = text;
 }
 
 
-/* ذخیره تنظیمات */
+function setVoiceState(text,active=false){
 
-function saveSettings(){
+$("voiceState").textContent = text;
 
-const url = $("webhookUrl").value.trim();
+$("voiceDot").classList.toggle("active",active);
 
-if(!url.startsWith("https://")){
-setStatus("آدرس Webhook باید با https:// شروع شود.");
-return false;
-}
-
-localStorage.setItem("projectWebhook",url);
-
-setStatus("آدرس اتصال ذخیره شد.");
-
-return true;
 }
 
 
-/* افزودن پیام به مکالمه */
+function setConnectionStatus(status){
+
+const badge = $("connectionBadge");
+
+badge.textContent = status;
+
+badge.classList.toggle("online",status === "متصل");
+
+}
+
+
+/* نمایش پیام */
 
 function addMessage(type,title,text){
 
 const box = document.createElement("div");
+
 box.className = "message " + type;
 
 const heading = document.createElement("strong");
@@ -398,460 +448,824 @@ name:"ایجنت اطلاعات و تحلیل"
 }
 
 
-/* تست اتصال */
+/* دریافت توکن از n8n */
 
-async function testConnection(){
+async function getRealtimeToken(){
 
-if(!saveSettings()) return;
-
-const url = $("webhookUrl").value.trim();
-
-setStatus("در حال بررسی اتصال...");
-
-try{
+const url = $("tokenWebhookUrl").value.trim();
 
 const response = await fetch(url,{
+
 method:"POST",
+
 headers:{
 "Content-Type":"text/plain"
 },
+
 body:JSON.stringify({
-message:"تست اتصال",
-agent:"information",
-agent_name:"ایجنت اطلاعات و تحلیل",
 session:sessionId
 })
+
 });
 
+const raw = await response.text();
+
 if(!response.ok){
-throw new Error("HTTP " + response.status);
-}
 
-setStatus("اتصال برقرار شد. پاسخ سرور دریافت شد.");
-
-}catch(error){
-
-setStatus(
-"اتصال ناموفق بود: " + error.message +
-" | تنظیمات CORS و آدرس Webhook را بررسی کنید."
+throw new Error(
+"خطای دریافت توکن: HTTP " +
+response.status + " - " + raw.slice(0,300)
 );
 
 }
 
+let data;
+
+try{
+data = JSON.parse(raw);
+}catch(error){
+throw new Error("پاسخ Webhook توکن JSON معتبر نیست.");
+}
+
+if(data.body && typeof data.body === "object"){
+data = data.body;
+}
+
+const token = data.value;
+
+if(!token){
+throw new Error(
+"توکن موقت در پاسخ n8n وجود ندارد. خروجی Respond Success را بررسی کنید."
+);
+}
+
+return token;
+
 }
 
 
-/* ارسال پیام به ایجنت */
+/* تعریف ابزار اتصال به Agent اصلی */
 
-async function sendMessage(){
+function getProjectTool(){
 
-if(requestInProgress){
-setStatus("درخواست قبلی هنوز در حال پردازش است.");
-return;
+return {
+
+type:"function",
+
+name:"ask_project_agent",
+
+description:
+"برای تمام پرسش‌های مربوط به اطلاعات واقعی پروژه‌ها، تعداد پروژه‌ها، پیشرفت، تأخیر، برنامه زمان‌بندی، مقایسه پروژه‌ها و گزارش مدیریتی حتماً این ابزار را اجرا کن. هرگز اطلاعات پروژه را حدس نزن. پاسخ ابزار مرجع اصلی اطلاعات است.",
+
+parameters:{
+
+type:"object",
+
+properties:{
+
+question:{
+type:"string",
+description:"متن کامل و دقیق سؤال کاربر درباره پروژه‌ها"
 }
 
-const message = $("messageInput").value.trim();
+},
 
-if(!message){
-setStatus("متنی برای ارسال وجود ندارد.");
+required:["question"],
+additionalProperties:false
+
+}
+
+};
+
+}
+
+
+/* شروع مکالمه Realtime */
+
+async function startRealtime(){
+
+if(connected) return;
+
+if(!navigator.mediaDevices ||
+!navigator.mediaDevices.getUserMedia){
+
+setStatus("مرورگر باید روی HTTPS یا localhost اجرا شود.");
 return;
+
 }
 
 if(!saveSettings()) return;
 
-const url = $("webhookUrl").value.trim();
-const selected = getAgentInfo();
+$("startBtn").disabled = true;
 
-addMessage("user","مدیر جلسه",message);
-
-$("messageInput").value = "";
-
-requestInProgress = true;
-
-$("sendBtn").disabled = true;
-$("micBtn").disabled = true;
-$("stopMicBtn").disabled = true;
-
-setStatus("در حال ارسال پرسش و دریافت پاسخ از ایجنت...");
+setStatus("در حال دریافت توکن موقت OpenAI...");
 
 try{
 
-const response = await fetch(url,{
+/* دریافت توکن */
+
+const token = await getRealtimeToken();
+
+
+/* ایجاد ارتباط WebRTC */
+
+pc = new RTCPeerConnection();
+
+
+/* پخش صدای خروجی */
+
+remoteAudio = document.createElement("audio");
+
+remoteAudio.autoplay = true;
+remoteAudio.playsInline = true;
+
+document.body.appendChild(remoteAudio);
+
+pc.ontrack = async event => {
+
+remoteAudio.srcObject = event.streams[0];
+
+try{
+await remoteAudio.play();
+}catch(error){
+setStatus("برای پخش پاسخ صوتی، اجازه پخش صدا را بدهید.");
+}
+
+};
+
+
+/* وضعیت اتصال */
+
+pc.onconnectionstatechange = () => {
+
+if(pc){
+
+if(pc.connectionState === "connected"){
+
+setConnectionStatus("متصل");
+setVoiceState("مکالمه صوتی فعال است",true);
+
+}else if(
+pc.connectionState === "failed" ||
+pc.connectionState === "disconnected"
+){
+
+setConnectionStatus("قطع ارتباط");
+
+}
+
+}
+
+};
+
+
+/* ایجاد کانال رویداد */
+
+dc = pc.createDataChannel("oai-events");
+
+dc.onopen = () => {
+
+connected = true;
+
+$("stopBtn").disabled = false;
+$("startBtn").disabled = true;
+
+setStatus("اتصال صوتی برقرار شد. می‌توانید صحبت کنید.");
+
+setVoiceState("آماده شنیدن صدای شما",true);
+
+setConnectionStatus("متصل");
+
+
+/* تنظیم رفتار دستیار */
+
+sendRealtimeEvent({
+
+type:"session.update",
+
+session:{
+
+type:"realtime",
+
+instructions:`
+
+شما دستیار صوتی فارسی جلسات مدیریت پروژه هستید.
+
+همیشه به زبان فارسی، حرفه‌ای، طبیعی و مختصر صحبت کنید.
+
+شما دستیار مدیر پروژه هستید.
+
+قوانین مهم:
+
+1. برای تمام پرسش‌های مربوط به پروژه‌ها، پیشرفت، تأخیر، برنامه، تعداد پروژه‌ها و گزارش مدیریتی باید ابزار ask_project_agent را فراخوانی کنید.
+
+2. هرگز درباره اطلاعات واقعی پروژه‌ها حدس نزنید.
+
+3. پاسخ ابزار Project Agent مرجع اطلاعات شماست.
+
+4. پس از دریافت نتیجه ابزار، پاسخ را به زبان فارسی و به شکل طبیعی و قابل فهم بیان کنید.
+
+5. اگر سؤال عمومی و غیرمرتبط با پروژه‌ها مطرح شد، می‌توانید مستقیماً پاسخ دهید.
+
+6. اگر اطلاعاتی در داده‌ها وجود نداشت، صریحاً اعلام کنید.
+
+7. از پاسخ‌های طولانی و غیرضروری خودداری کنید.
+
+8. در مکالمه صوتی منتظر پایان صحبت کاربر بمانید.
+
+`,
+
+tools:[
+getProjectTool()
+],
+
+tool_choice:"auto",
+
+output_modalities:["audio"],
+
+audio:{
+
+input:{
+
+turn_detection:{
+type:"server_vad",
+interrupt_response:true
+}
+
+},
+
+output:{
+voice:"alloy"
+}
+
+}
+
+}
+
+});
+
+};
+
+
+dc.onmessage = event => {
+
+let data;
+
+try{
+data = JSON.parse(event.data);
+}catch(error){
+return;
+}
+
+handleRealtimeEvent(data);
+
+};
+
+
+dc.onerror = error => {
+
+addMessage("system","خطای کانال صوتی","ارتباط رویدادها با مشکل مواجه شد.");
+
+};
+
+
+/* دریافت میکروفون */
+
+setStatus("در حال فعال‌سازی میکروفون...");
+
+localStream = await navigator.mediaDevices.getUserMedia({
+
+audio:{
+echoCancellation:true,
+noiseSuppression:true,
+autoGainControl:true
+}
+
+});
+
+localStream.getTracks().forEach(track => {
+
+pc.addTrack(track,localStream);
+
+});
+
+
+/* ساخت SDP */
+
+const offer = await pc.createOffer();
+
+await pc.setLocalDescription(offer);
+
+
+/* اتصال مستقیم به Realtime */
+
+setStatus("در حال برقراری ارتباط با OpenAI Realtime...");
+
+const sdpResponse = await fetch(
+"https://api.openai.com/v1/realtime/calls",
+{
+
 method:"POST",
+
+body:offer.sdp,
+
+headers:{
+
+Authorization:"Bearer " + token,
+
+"Content-Type":"application/sdp"
+
+}
+
+}
+);
+
+if(!sdpResponse.ok){
+
+const errorText = await sdpResponse.text();
+
+throw new Error(
+"خطای اتصال Realtime: " +
+sdpResponse.status + " - " +
+errorText.slice(0,400)
+);
+
+}
+
+const answer = {
+
+type:"answer",
+
+sdp:await sdpResponse.text()
+
+};
+
+await pc.setRemoteDescription(answer);
+
+activeCallId =
+sdpResponse.headers.get("Location") || null;
+
+}catch(error){
+
+console.error(error);
+
+addMessage(
+"system",
+"خطای اتصال",
+error.message
+);
+
+setStatus("اتصال برقرار نشد: " + error.message);
+
+await stopRealtime(false);
+
+}
+
+}
+
+
+/* ارسال رویداد به OpenAI */
+
+function sendRealtimeEvent(event){
+
+if(!dc || dc.readyState !== "open"){
+
+throw new Error("کانال ارتباطی OpenAI آماده نیست.");
+
+}
+
+dc.send(JSON.stringify(event));
+
+}
+
+
+/* پردازش رویدادهای Realtime */
+
+async function handleRealtimeEvent(event){
+
+switch(event.type){
+
+case "session.created":
+
+setStatus("نشست صوتی ایجاد شد.");
+
+break;
+
+
+case "session.updated":
+
+setStatus("دستیار صوتی آماده مکالمه است.");
+
+break;
+
+
+case "input_audio_buffer.speech_started":
+
+setVoiceState("در حال شنیدن صحبت شما...",true);
+
+break;
+
+
+case "input_audio_buffer.speech_stopped":
+
+setVoiceState("در حال پردازش صحبت شما...",true);
+
+break;
+
+
+case "conversation.item.input_audio_transcription.completed":
+
+if(event.transcript){
+
+addMessage(
+"user",
+"مدیر جلسه",
+event.transcript
+);
+
+}
+
+break;
+
+
+case "response.output_audio_transcript.done":
+
+if(event.transcript){
+
+addMessage(
+"agent-message",
+"دستیار هوشمند",
+event.transcript
+);
+
+}
+
+break;
+
+
+case "response.function_call_arguments.done":
+
+await executeProjectTool(event);
+
+break;
+
+
+case "response.done":
+
+if(connected){
+
+setVoiceState("آماده شنیدن سؤال بعدی",true);
+
+}
+
+break;
+
+
+case "error":
+
+addMessage(
+"system",
+"خطای OpenAI",
+event.error?.message || "خطای ناشناخته"
+);
+
+break;
+
+}
+
+}
+
+
+/* اجرای ابزار Project Agent */
+
+async function executeProjectTool(event){
+
+if(event.name !== "ask_project_agent") return;
+
+if(busy) return;
+
+busy = true;
+
+try{
+
+setStatus("در حال دریافت اطلاعات از ایجنت پروژه...");
+
+const args = JSON.parse(event.arguments || "{}");
+
+const question = String(args.question || "").trim();
+
+if(!question){
+throw new Error("سؤال ابزار خالی است.");
+}
+
+const selected = getAgentInfo();
+
+const url = $("webhookUrl").value.trim();
+
+
+/* ارسال سؤال به Workflow اصلی */
+
+const response = await fetch(url,{
+
+method:"POST",
+
 headers:{
 "Content-Type":"text/plain"
 },
+
 body:JSON.stringify({
-message:message,
+
+message:question,
+
 agent:selected.agent,
+
 agent_name:selected.name,
+
 session:sessionId
+
 })
+
 });
 
+
+const raw = await response.text();
+
 if(!response.ok){
-throw new Error("خطای سرور: " + response.status);
+
+throw new Error("خطای Project Agent: HTTP " + response.status);
+
 }
 
-const data = await response.json();
+let data;
+
+try{
+data = JSON.parse(raw);
+}catch(error){
+data = {output:raw};
+}
+
+
+/* استخراج پاسخ */
 
 const reply =
 data.reply ||
 data.response ||
 data.text ||
 data.output ||
-"پاسخی از ایجنت دریافت نشد.";
+data.answer ||
+JSON.stringify(data);
 
-addMessage("agent-message",selected.name,reply);
+
+/* بازگرداندن پاسخ به مدل صوتی */
+
+sendRealtimeEvent({
+
+type:"conversation.item.create",
+
+item:{
+
+type:"function_call_output",
+
+call_id:event.call_id,
+
+output:JSON.stringify({
+success:true,
+question:question,
+answer:reply
+})
+
+}
+
+});
+
+
+addMessage(
+"agent-message",
+selected.name,
+reply
+);
+
+sendRealtimeEvent({
+type:"response.create"
+});
+
+setStatus("پاسخ ایجنت دریافت شد. در حال ارائه پاسخ صوتی...");
+
+}catch(error){
+
+console.error(error);
+
+try{
+
+sendRealtimeEvent({
+
+type:"conversation.item.create",
+
+item:{
+
+type:"function_call_output",
+
+call_id:event.call_id,
+
+output:JSON.stringify({
+success:false,
+error:error.message
+})
+
+}
+
+});
+
+sendRealtimeEvent({
+type:"response.create"
+});
+
+}catch(e){}
+
+addMessage(
+"system",
+"خطای دریافت اطلاعات",
+error.message
+);
+
+setStatus(error.message);
+
+}finally{
+
+busy = false;
+
+}
+
+}
+
+
+/* ارسال پرسش متنی مستقیم به Project Agent */
+
+async function sendMessage(){
+
+if(requestInProgress){
+return;
+}
+
+const message = $("messageInput").value.trim();
+
+if(!message){
+setStatus("متن پرسش را وارد کنید.");
+return;
+}
+
+if(!saveSettings()) return;
+
+const selected = getAgentInfo();
+
+requestInProgress = true;
+
+$("sendBtn").disabled = true;
+
+$("messageInput").value = "";
+
+addMessage("user","مدیر جلسه",message);
+
+setStatus("در حال ارسال سؤال به Project Agent...");
+
+try{
+
+const response = await fetch(
+
+$("webhookUrl").value.trim(),
+
+{
+
+method:"POST",
+
+headers:{
+"Content-Type":"text/plain"
+},
+
+body:JSON.stringify({
+
+message:message,
+
+agent:selected.agent,
+
+agent_name:selected.name,
+
+session:sessionId
+
+})
+
+}
+
+);
+
+const raw = await response.text();
+
+if(!response.ok){
+throw new Error("HTTP " + response.status);
+}
+
+let data;
+
+try{
+data = JSON.parse(raw);
+}catch(error){
+data = {output:raw};
+}
+
+const reply =
+data.reply ||
+data.response ||
+data.text ||
+data.output ||
+data.answer ||
+JSON.stringify(data);
+
+addMessage(
+"agent-message",
+selected.name,
+reply
+);
 
 setStatus("پاسخ دریافت شد.");
-
-speak(reply);
 
 }catch(error){
 
 addMessage(
 "system",
 "خطا",
-error.message +
-" — اگر Failed to fetch مشاهده می‌کنید، احتمالاً مشکل CORS یا آدرس Webhook است."
+error.message
 );
 
-setStatus("ارسال ناموفق بود. تنظیمات اتصال n8n را بررسی کنید.");
+setStatus("ارسال ناموفق بود.");
 
 }finally{
 
 requestInProgress = false;
 
 $("sendBtn").disabled = false;
-$("micBtn").disabled = false;
-$("stopMicBtn").disabled = true;
 
 }
 
 }
 
 
-/* ساخت موتور تشخیص گفتار */
+/* قطع مکالمه */
 
-function createRecognition(){
+async function stopRealtime(showMessage=true){
 
-const SpeechRecognition =
-window.SpeechRecognition ||
-window.webkitSpeechRecognition;
+connected = false;
+busy = false;
 
-if(!SpeechRecognition){
-setStatus("مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند. از Chrome استفاده کنید.");
-return null;
-}
-
-const engine = new SpeechRecognition();
-
-engine.lang = "fa-IR";
-engine.continuous = true;
-engine.interimResults = true;
-engine.maxAlternatives = 1;
-
-engine.onstart = () => {
-
-listening = true;
-
-$("micBtn").disabled = true;
-$("stopMicBtn").disabled = false;
-
-$("voiceIndicator").classList.add("active");
-
-setStatus("🎙 میکروفون فعال است؛ با آرامش صحبت کنید...");
-
-};
-
-
-engine.onresult = (event) => {
-
-let interimTranscript = "";
-
-for(let i = event.resultIndex; i < event.results.length; i++){
-
-const transcript = event.results[i][0].transcript;
-
-if(event.results[i].isFinal){
-
-finalTranscript += transcript + " ";
-
-}else{
-
-interimTranscript += transcript;
-
-}
-
-}
-
-$("messageInput").value =
-(finalTranscript + interimTranscript).trim();
-
-};
-
-
-engine.onerror = (event) => {
-
-recognitionError = event.error;
-
-if(event.error === "no-speech"){
-setStatus("صدایی دریافت نشد؛ می‌توانید به صحبت ادامه دهید.");
-return;
-}
-
-if(event.error === "aborted" && manualStop){
-return;
-}
-
-if(event.error === "not-allowed" ||
-event.error === "service-not-allowed"){
-
-shouldRestart = false;
-manualStop = true;
-
-setStatus("دسترسی میکروفون مسدود شده است. مجوز میکروفون Chrome را بررسی کنید.");
-
-return;
-}
-
-if(event.error === "audio-capture"){
-
-shouldRestart = false;
-manualStop = true;
-
-setStatus("میکروفون در دسترس نیست. اتصال و مجوز آن را بررسی کنید.");
-
-return;
-}
-
-setStatus("خطای تشخیص گفتار: " + event.error);
-
-};
-
-
-engine.onend = () => {
-
-listening = false;
-
-if(manualStop || !shouldRestart){
-
-finishListening();
-
-return;
-
-}
-
-/*
-اگر Chrome موتور تشخیص گفتار را
-خودکار متوقف کرد، دوباره راه‌اندازی می‌کنیم.
-*/
-
-setStatus("در حال ادامه شنیدن...");
-
-clearTimeout(restartTimer);
-
-restartTimer = setTimeout(() => {
-
-if(!manualStop && shouldRestart){
+if(dc){
 
 try{
+dc.close();
+}catch(error){}
 
-engine.start();
-
-}catch(error){
-
-setStatus("مرورگر امکان ادامه شنیدن را نداد: " + error.message);
-
-finishListening();
+dc = null;
 
 }
 
-}
-
-},300);
-
-};
-
-return engine;
-
-}
-
-
-/* شروع شنیدن */
-
-function startListening(){
-
-if(requestInProgress){
-setStatus("ابتدا منتظر پاسخ درخواست قبلی بمانید.");
-return;
-}
-
-if(listening) return;
-
-stopSpeaking();
-
-finalTranscript = "";
-recognitionError = null;
-
-manualStop = false;
-shouldRestart = true;
-
-$("messageInput").value = "";
-
-recognition = createRecognition();
-
-if(!recognition) return;
+if(pc){
 
 try{
+pc.close();
+}catch(error){}
 
-recognition.start();
-
-$("micBtn").disabled = true;
-$("stopMicBtn").disabled = false;
-
-}catch(error){
-
-shouldRestart = false;
-
-setStatus("شروع میکروفون ناموفق بود: " + error.message);
-
-finishListening();
+pc = null;
 
 }
 
-}
+if(localStream){
 
+localStream.getTracks().forEach(track=>{
+track.stop();
+});
 
-/* پایان شنیدن و ارسال متن */
-
-function stopListening(){
-
-if(!recognition || (!listening && !shouldRestart)){
-setStatus("میکروفون فعال نیست.");
-return;
-}
-
-manualStop = true;
-shouldRestart = false;
-
-clearTimeout(restartTimer);
-
-setStatus("در حال ثبت آخرین بخش صحبت شما...");
-
-try{
-
-if(listening){
-recognition.stop();
-}else{
-finishListening();
-}
-
-}catch(error){
-
-finishListening();
+localStream = null;
 
 }
 
-}
+if(remoteAudio){
 
+remoteAudio.pause();
+remoteAudio.srcObject = null;
+remoteAudio.remove();
 
-/* پایان نهایی تشخیص گفتار */
-
-function finishListening(){
-
-listening = false;
-shouldRestart = false;
-
-clearTimeout(restartTimer);
-
-$("micBtn").disabled = false;
-$("stopMicBtn").disabled = true;
-
-$("voiceIndicator").classList.remove("active");
-
-const message = (
-$("messageInput").value ||
-finalTranscript
-).trim();
-
-if(message){
-
-$("messageInput").value = message;
-
-setStatus("گفتار ثبت شد؛ در حال ارسال پرسش...");
-
-sendMessage();
-
-}else{
-
-if(recognitionError){
-setStatus("تشخیص گفتار با خطا متوقف شد: " + recognitionError);
-}else{
-setStatus("گفتاری ثبت نشد. دوباره تلاش کنید.");
-}
+remoteAudio = null;
 
 }
 
-recognition = null;
+$("startBtn").disabled = false;
+$("stopBtn").disabled = true;
 
+setConnectionStatus("قطع ارتباط");
+
+setVoiceState("میکروفون غیرفعال است",false);
+
+if(showMessage){
+setStatus("مکالمه صوتی پایان یافت.");
 }
-
-
-/* خواندن پاسخ با صدای فارسی */
-
-function speak(text){
-
-stopSpeaking();
-
-if(!("speechSynthesis" in window)){
-setStatus("پخش صوتی در این مرورگر پشتیبانی نمی‌شود.");
-return;
-}
-
-const utterance = new SpeechSynthesisUtterance(String(text));
-
-utterance.lang = "fa-IR";
-utterance.rate = 0.92;
-utterance.pitch = 1;
-utterance.volume = 1;
-
-const voices = speechSynthesis.getVoices();
-
-const persianVoice = voices.find(voice =>
-voice.lang &&
-voice.lang.toLowerCase().startsWith("fa")
-);
-
-if(persianVoice){
-utterance.voice = persianVoice;
-}
-
-utterance.onstart = () => {
-setStatus("🔊 در حال خواندن پاسخ ایجنت به زبان فارسی...");
-};
-
-utterance.onend = () => {
-setStatus("پاسخ کامل شد. آماده دریافت سؤال بعدی هستیم.");
-};
-
-utterance.onerror = () => {
-setStatus("پخش صوتی پاسخ با خطا مواجه شد.");
-};
-
-speechSynthesis.speak(utterance);
-
-}
-
-
-/* بارگذاری صداهای فارسی */
-
-if("speechSynthesis" in window){
-
-speechSynthesis.onvoiceschanged = () => {
-speechSynthesis.getVoices();
-};
 
 }
 
@@ -860,8 +1274,9 @@ speechSynthesis.getVoices();
 
 function stopSpeaking(){
 
-if("speechSynthesis" in window){
-speechSynthesis.cancel();
+if(remoteAudio){
+remoteAudio.pause();
+remoteAudio.srcObject = null;
 }
 
 }
@@ -878,7 +1293,7 @@ setStatus("متن مکالمه پاک شد.");
 }
 
 
-/* ارسال دستی با Enter */
+/* ارسال با Enter */
 
 $("messageInput").addEventListener("keydown",event=>{
 
@@ -893,15 +1308,31 @@ sendMessage();
 });
 
 
-/* جلوگیری از خروج ناخواسته هنگام ضبط */
+/* جلوگیری از خروج هنگام مکالمه */
 
 window.addEventListener("beforeunload",event=>{
 
-if(listening){
+if(connected){
 
 event.preventDefault();
-event.returnValue = "";
 
+event.returnValue="";
+
+}
+
+});
+
+
+/* بستن ارتباط */
+
+window.addEventListener("pagehide",()=>{
+
+if(pc){
+pc.close();
+}
+
+if(localStream){
+localStream.getTracks().forEach(track=>track.stop());
 }
 
 });
