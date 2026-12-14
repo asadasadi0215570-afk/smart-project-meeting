@@ -259,8 +259,8 @@ placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌
 🎙 شروع صحبت
 </button>
 
-<button class="danger" onclick="stopListening()">
-توقف میکروفون
+<button id="stopMicBtn" class="danger" onclick="stopListening()" disabled>
+پایان صحبت و ارسال
 </button>
 
 <button class="secondary" onclick="stopSpeaking()">
@@ -277,6 +277,11 @@ placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌
 <div id="status">
 آماده شروع جلسه هستیم.
 </div>
+
+<p class="small">
+برای صحبت طولانی، مکث بین جملات مشکلی ایجاد نمی‌کند.
+پس از اتمام صحبت، دکمه «پایان صحبت و ارسال» را بزنید.
+</p>
 
 </section>
 
@@ -303,7 +308,12 @@ const $ = id => document.getElementById(id);
 let recognition = null;
 let listening = false;
 let requestInProgress = false;
+
 let manualStop = false;
+let shouldRestart = false;
+let finalTranscript = "";
+let restartTimer = null;
+let recognitionError = null;
 
 let sessionId =
 localStorage.getItem("meetingSession") ||
@@ -311,19 +321,22 @@ localStorage.getItem("meetingSession") ||
 
 localStorage.setItem("meetingSession",sessionId);
 
+
+/* تنظیم اولیه آدرس Webhook */
+
 $("webhookUrl").value =
 localStorage.getItem("projectWebhook") ||
 "https://akbari021.app.n8n.cloud/webhook/project-agent";
 
 
-/* وضعیت سیستم */
+/* نمایش وضعیت */
 
 function setStatus(text){
 $("status").textContent = text;
 }
 
 
-/* ذخیره آدرس */
+/* ذخیره تنظیمات */
 
 function saveSettings(){
 
@@ -342,12 +355,11 @@ return true;
 }
 
 
-/* نمایش پیام */
+/* افزودن پیام به مکالمه */
 
 function addMessage(type,title,text){
 
 const box = document.createElement("div");
-
 box.className = "message " + type;
 
 const heading = document.createElement("strong");
@@ -367,7 +379,7 @@ $("conversation").scrollHeight;
 }
 
 
-/* اطلاعات ایجنت */
+/* انتخاب ایجنت */
 
 function getAgentInfo(){
 
@@ -429,31 +441,25 @@ setStatus(
 }
 
 
-/* ارسال سؤال به ایجنت */
+/* ارسال پیام به ایجنت */
 
 async function sendMessage(){
 
 if(requestInProgress){
-setStatus("در حال پردازش درخواست قبلی هستیم. لطفاً صبر کنید.");
+setStatus("درخواست قبلی هنوز در حال پردازش است.");
 return;
 }
 
 const message = $("messageInput").value.trim();
 
 if(!message){
-setStatus("ابتدا پرسش خود را وارد کنید.");
-return;
-}
-
-const url = $("webhookUrl").value.trim();
-
-if(!url){
-setStatus("آدرس Webhook وارد نشده است.");
+setStatus("متنی برای ارسال وجود ندارد.");
 return;
 }
 
 if(!saveSettings()) return;
 
+const url = $("webhookUrl").value.trim();
 const selected = getAgentInfo();
 
 addMessage("user","مدیر جلسه",message);
@@ -461,8 +467,10 @@ addMessage("user","مدیر جلسه",message);
 $("messageInput").value = "";
 
 requestInProgress = true;
+
 $("sendBtn").disabled = true;
 $("micBtn").disabled = true;
+$("stopMicBtn").disabled = true;
 
 setStatus("در حال ارسال پرسش و دریافت پاسخ از ایجنت...");
 
@@ -514,64 +522,53 @@ setStatus("ارسال ناموفق بود. تنظیمات اتصال n8n را ب
 }finally{
 
 requestInProgress = false;
+
 $("sendBtn").disabled = false;
 $("micBtn").disabled = false;
+$("stopMicBtn").disabled = true;
 
 }
 
 }
 
 
-/* شروع تشخیص گفتار فارسی */
+/* ساخت موتور تشخیص گفتار */
 
-function startListening(){
+function createRecognition(){
 
 const SpeechRecognition =
 window.SpeechRecognition ||
 window.webkitSpeechRecognition;
 
 if(!SpeechRecognition){
-
-setStatus(
-"مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید."
-);
-
-return;
-
+setStatus("مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند. از Chrome استفاده کنید.");
+return null;
 }
 
-if(listening || requestInProgress) return;
+const engine = new SpeechRecognition();
 
-stopSpeaking();
+engine.lang = "fa-IR";
+engine.continuous = true;
+engine.interimResults = true;
+engine.maxAlternatives = 1;
 
-recognition = new SpeechRecognition();
-
-recognition.lang = "fa-IR";
-recognition.continuous = false;
-recognition.interimResults = true;
-recognition.maxAlternatives = 1;
-
-let finalText = "";
-
-manualStop = false;
-
-recognition.onstart = () => {
+engine.onstart = () => {
 
 listening = true;
 
 $("micBtn").disabled = true;
+$("stopMicBtn").disabled = false;
 
 $("voiceIndicator").classList.add("active");
 
-$("messageInput").value = "";
-
-setStatus("🎙 در حال شنیدن صدای شما...");
+setStatus("🎙 میکروفون فعال است؛ با آرامش صحبت کنید...");
 
 };
 
-recognition.onresult = (event) => {
 
-let interimText = "";
+engine.onresult = (event) => {
+
+let interimTranscript = "";
 
 for(let i = event.resultIndex; i < event.results.length; i++){
 
@@ -579,115 +576,238 @@ const transcript = event.results[i][0].transcript;
 
 if(event.results[i].isFinal){
 
-finalText += transcript + " ";
+finalTranscript += transcript + " ";
 
 }else{
 
-interimText += transcript;
+interimTranscript += transcript;
 
 }
 
 }
 
 $("messageInput").value =
-(finalText + interimText).trim();
+(finalTranscript + interimTranscript).trim();
 
 };
 
-recognition.onerror = (event) => {
 
-setStatus(
-"خطای تشخیص گفتار: " + event.error +
-" | مجوز میکروفون و تنظیمات مرورگر را بررسی کنید."
-);
+engine.onerror = (event) => {
+
+recognitionError = event.error;
+
+if(event.error === "no-speech"){
+setStatus("صدایی دریافت نشد؛ می‌توانید به صحبت ادامه دهید.");
+return;
+}
+
+if(event.error === "aborted" && manualStop){
+return;
+}
+
+if(event.error === "not-allowed" ||
+event.error === "service-not-allowed"){
+
+shouldRestart = false;
+manualStop = true;
+
+setStatus("دسترسی میکروفون مسدود شده است. مجوز میکروفون Chrome را بررسی کنید.");
+
+return;
+}
+
+if(event.error === "audio-capture"){
+
+shouldRestart = false;
+manualStop = true;
+
+setStatus("میکروفون در دسترس نیست. اتصال و مجوز آن را بررسی کنید.");
+
+return;
+}
+
+setStatus("خطای تشخیص گفتار: " + event.error);
 
 };
 
-recognition.onend = () => {
+
+engine.onend = () => {
 
 listening = false;
 
-$("micBtn").disabled = requestInProgress;
+if(manualStop || !shouldRestart){
 
-$("voiceIndicator").classList.remove("active");
+finishListening();
 
-const recognizedText = finalText.trim();
-
-if(recognizedText && !manualStop){
-
-$("messageInput").value = recognizedText;
-
-setStatus("گفتار دریافت شد؛ در حال ارسال خودکار پرسش...");
-
-sendMessage();
-
-}else if(manualStop){
-
-setStatus("میکروفون متوقف شد. متن تشخیص‌داده‌شده در کادر باقی مانده است.");
-
-}else{
-
-setStatus("گفتاری تشخیص داده نشد. دوباره تلاش کنید.");
+return;
 
 }
 
+/*
+اگر Chrome موتور تشخیص گفتار را
+خودکار متوقف کرد، دوباره راه‌اندازی می‌کنیم.
+*/
+
+setStatus("در حال ادامه شنیدن...");
+
+clearTimeout(restartTimer);
+
+restartTimer = setTimeout(() => {
+
+if(!manualStop && shouldRestart){
+
+try{
+
+engine.start();
+
+}catch(error){
+
+setStatus("مرورگر امکان ادامه شنیدن را نداد: " + error.message);
+
+finishListening();
+
+}
+
+}
+
+},300);
+
 };
+
+return engine;
+
+}
+
+
+/* شروع شنیدن */
+
+function startListening(){
+
+if(requestInProgress){
+setStatus("ابتدا منتظر پاسخ درخواست قبلی بمانید.");
+return;
+}
+
+if(listening) return;
+
+stopSpeaking();
+
+finalTranscript = "";
+recognitionError = null;
+
+manualStop = false;
+shouldRestart = true;
+
+$("messageInput").value = "";
+
+recognition = createRecognition();
+
+if(!recognition) return;
 
 try{
 
 recognition.start();
 
+$("micBtn").disabled = true;
+$("stopMicBtn").disabled = false;
+
 }catch(error){
 
-listening = false;
-
-$("micBtn").disabled = false;
-
-$("voiceIndicator").classList.remove("active");
+shouldRestart = false;
 
 setStatus("شروع میکروفون ناموفق بود: " + error.message);
 
-}
+finishListening();
 
 }
 
+}
 
-/* توقف میکروفون */
+
+/* پایان شنیدن و ارسال متن */
 
 function stopListening(){
 
-if(recognition && listening){
+if(!recognition || (!listening && !shouldRestart)){
+setStatus("میکروفون فعال نیست.");
+return;
+}
 
 manualStop = true;
-recognition.stop();
+shouldRestart = false;
 
+clearTimeout(restartTimer);
+
+setStatus("در حال ثبت آخرین بخش صحبت شما...");
+
+try{
+
+if(listening){
+recognition.stop();
 }else{
+finishListening();
+}
+
+}catch(error){
+
+finishListening();
+
+}
+
+}
+
+
+/* پایان نهایی تشخیص گفتار */
+
+function finishListening(){
 
 listening = false;
+shouldRestart = false;
+
+clearTimeout(restartTimer);
 
 $("micBtn").disabled = false;
+$("stopMicBtn").disabled = true;
 
 $("voiceIndicator").classList.remove("active");
 
-setStatus("میکروفون متوقف است.");
+const message = (
+$("messageInput").value ||
+finalTranscript
+).trim();
 
+if(message){
+
+$("messageInput").value = message;
+
+setStatus("گفتار ثبت شد؛ در حال ارسال پرسش...");
+
+sendMessage();
+
+}else{
+
+if(recognitionError){
+setStatus("تشخیص گفتار با خطا متوقف شد: " + recognitionError);
+}else{
+setStatus("گفتاری ثبت نشد. دوباره تلاش کنید.");
 }
 
 }
 
+recognition = null;
 
-/* پخش پاسخ با صدای فارسی */
+}
+
+
+/* خواندن پاسخ با صدای فارسی */
 
 function speak(text){
 
 stopSpeaking();
 
 if(!("speechSynthesis" in window)){
-
 setStatus("پخش صوتی در این مرورگر پشتیبانی نمی‌شود.");
-
 return;
-
 }
 
 const utterance = new SpeechSynthesisUtterance(String(text));
@@ -709,21 +829,15 @@ utterance.voice = persianVoice;
 }
 
 utterance.onstart = () => {
-
 setStatus("🔊 در حال خواندن پاسخ ایجنت به زبان فارسی...");
-
 };
 
 utterance.onend = () => {
-
 setStatus("پاسخ کامل شد. آماده دریافت سؤال بعدی هستیم.");
-
 };
 
 utterance.onerror = () => {
-
 setStatus("پخش صوتی پاسخ با خطا مواجه شد.");
-
 };
 
 speechSynthesis.speak(utterance);
@@ -731,7 +845,7 @@ speechSynthesis.speak(utterance);
 }
 
 
-/* بارگذاری صداهای مرورگر */
+/* بارگذاری صداهای فارسی */
 
 if("speechSynthesis" in window){
 
@@ -764,13 +878,30 @@ setStatus("متن مکالمه پاک شد.");
 }
 
 
-/* ارسال با کلید Enter */
+/* ارسال دستی با Enter */
 
 $("messageInput").addEventListener("keydown",event=>{
 
 if(event.key === "Enter"){
+
 event.preventDefault();
+
 sendMessage();
+
+}
+
+});
+
+
+/* جلوگیری از خروج ناخواسته هنگام ضبط */
+
+window.addEventListener("beforeunload",event=>{
+
+if(listening){
+
+event.preventDefault();
+event.returnValue = "";
+
 }
 
 });
