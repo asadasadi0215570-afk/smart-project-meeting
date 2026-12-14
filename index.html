@@ -5,151 +5,404 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>جلسه هوشمند مدیریت پروژه</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f3f6fb;color:#172033}
-header{background:#142b4a;color:white;padding:22px;text-align:center}
-header h1{margin:0 0 8px;font-size:23px}
-main{max-width:1000px;margin:25px auto;padding:0 15px}
-.panel{background:white;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 3px 14px #0000000c}
-.agents{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.agent{border:1px solid #dce4ef;border-radius:12px;padding:17px}
+
+body{
+margin:0;
+font-family:Tahoma,Arial;
+background:#f3f6fb;
+color:#172033
+}
+
+header{
+background:#142b4a;
+color:white;
+padding:22px;
+text-align:center
+}
+
+header h1{
+margin:0 0 8px;
+font-size:23px
+}
+
+main{
+max-width:1000px;
+margin:25px auto;
+padding:0 15px
+}
+
+.panel{
+background:white;
+border-radius:14px;
+padding:20px;
+margin-bottom:18px;
+box-shadow:0 3px 14px #0000000c
+}
+
+.agents{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px
+}
+
+.agent{
+border:1px solid #dce4ef;
+border-radius:12px;
+padding:17px
+}
+
 .agent h3{margin:0 0 8px}
-.agent p{color:#667085;font-size:13px;line-height:1.8}
-button,select,input{font-family:inherit;font-size:14px}
-button{border:0;border-radius:9px;padding:12px 17px;cursor:pointer;background:#1769aa;color:white}
+
+.agent p{
+color:#667085;
+font-size:13px;
+line-height:1.8
+}
+
+button,select,input{
+font-family:inherit;
+font-size:14px
+}
+
+button{
+border:0;
+border-radius:9px;
+padding:12px 17px;
+cursor:pointer;
+background:#1769aa;
+color:white;
+transition:.2s
+}
+
+button:hover{filter:brightness(1.1)}
 button:disabled{opacity:.5;cursor:not-allowed}
+
 button.secondary{background:#64748b}
 button.danger{background:#c0392b}
-input,select{width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:9px;margin:7px 0 13px;background:white}
-label{font-size:13px;font-weight:bold}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-#status{padding:12px;border-radius:9px;background:#eef4fb;margin-top:12px;font-size:13px;line-height:1.8}
-#conversation{height:320px;overflow:auto;background:#f8fafc;border:1px solid #e4eaf1;border-radius:10px;padding:13px}
-.message{padding:12px;margin:8px 0;border-radius:10px;line-height:1.9;white-space:pre-wrap;font-size:14px}
+button.success{background:#168653}
+
+input,select{
+width:100%;
+padding:12px;
+border:1px solid #ccd5e1;
+border-radius:9px;
+margin:7px 0 13px;
+background:white
+}
+
+label{
+font-size:13px;
+font-weight:bold
+}
+
+.controls{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-top:12px
+}
+
+#status{
+padding:12px;
+border-radius:9px;
+background:#eef4fb;
+margin-top:12px;
+font-size:13px;
+line-height:1.8
+}
+
+#conversation{
+height:320px;
+overflow:auto;
+background:#f8fafc;
+border:1px solid #e4eaf1;
+border-radius:10px;
+padding:13px
+}
+
+.message{
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+line-height:1.9;
+white-space:pre-wrap;
+font-size:14px;
+overflow-wrap:anywhere
+}
+
 .user{background:#e5f1ff}
 .agent-message{background:#e9f7ef}
 .system{background:#fff3d9;color:#795500}
-.small{font-size:12px;color:#667085;line-height:1.8}
-@media(max-width:650px){.agents{grid-template-columns:1fr}header h1{font-size:19px}}
+
+.small{
+font-size:12px;
+color:#667085;
+line-height:1.8
+}
+
+.voice-indicator{
+display:none;
+align-items:center;
+gap:8px;
+color:#c0392b;
+font-size:13px;
+margin-top:10px
+}
+
+.voice-indicator.active{display:flex}
+
+.voice-dot{
+width:10px;
+height:10px;
+border-radius:50%;
+background:#e74c3c;
+animation:pulse 1s infinite
+}
+
+@keyframes pulse{
+0%{transform:scale(1);opacity:1}
+50%{transform:scale(1.5);opacity:.5}
+100%{transform:scale(1);opacity:1}
+}
+
+@media(max-width:650px){
+.agents{grid-template-columns:1fr}
+header h1{font-size:19px}
+.controls button{flex:1}
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>جلسه هوشمند مدیریت پروژه</h1>
 <div>دستیار هوشمند برنامه‌ریزی و تحلیل پروژه‌ها</div>
 </header>
 
 <main>
+
 <section class="panel">
 <h2>ایجنت‌های جلسه</h2>
+
 <div class="agents">
+
 <div class="agent">
 <h3>📅 ایجنت برنامه‌ریزی و زمان‌بندی</h3>
-<p>بررسی پیشرفت، تأخیر، انحراف برنامه، ریسک‌ها و وضعیت زمان‌بندی پروژه‌ها.</p>
+<p>
+بررسی پیشرفت، تأخیر، انحراف برنامه، ریسک‌ها
+و وضعیت زمان‌بندی پروژه‌ها.
+</p>
 </div>
+
 <div class="agent">
 <h3>📊 ایجنت اطلاعات و تحلیل</h3>
-<p>پاسخ به پرسش‌های اطلاعاتی، آمار، گزارش‌ها، مقایسه و وضعیت پروژه‌ها.</p>
+<p>
+پاسخ به پرسش‌های اطلاعاتی، آمار، گزارش‌ها،
+مقایسه و وضعیت پروژه‌ها.
+</p>
 </div>
+
 </div>
 </section>
 
 <section class="panel">
 <h2>تنظیمات اتصال</h2>
+
 <label>آدرس Webhook ایجنت‌های پروژه در n8n</label>
-<input id="webhookUrl" type="url" value="https://akbari021.app.n8n.cloud/webhook/project-agent" dir="ltr">
+
+<input
+id="webhookUrl"
+type="url"
+value="https://akbari021.app.n8n.cloud/webhook/project-agent"
+dir="ltr"
+>
+
 <div class="controls">
 <button onclick="saveSettings()">ذخیره آدرس</button>
 <button class="secondary" onclick="testConnection()">تست اتصال</button>
 </div>
-<p class="small">آدرس در مرورگر ذخیره می‌شود و نیازی به وارد کردن کلید API نیست.</p>
+
+<p class="small">
+آدرس در مرورگر ذخیره می‌شود و نیازی به وارد کردن کلید API نیست.
+</p>
 </section>
 
 <section class="panel">
+
 <h2>مدیریت جلسه صوتی</h2>
+
 <label>انتخاب ایجنت برای پاسخ‌گویی</label>
+
 <select id="agent">
 <option value="scheduler">ایجنت برنامه‌ریزی و زمان‌بندی</option>
 <option value="information">ایجنت اطلاعات و تحلیل</option>
 </select>
 
 <label>متن پرسش یا دستور جلسه</label>
-<input id="messageInput" placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌بندی عقب هستند؟">
+
+<input
+id="messageInput"
+placeholder="مثلاً کدام پروژه‌ها از برنامه زمان‌بندی عقب هستند؟"
+>
 
 <div class="controls">
-<button id="sendBtn" onclick="sendMessage()">ارسال پرسش</button>
-<button id="micBtn" onclick="startListening()">🎙 شروع صحبت</button>
-<button class="danger" onclick="stopListening()">توقف میکروفون</button>
-<button class="secondary" onclick="stopSpeaking()">قطع صدای پاسخ</button>
+
+<button id="sendBtn" onclick="sendMessage()">
+ارسال پرسش
+</button>
+
+<button id="micBtn" class="success" onclick="startListening()">
+🎙 شروع صحبت
+</button>
+
+<button class="danger" onclick="stopListening()">
+توقف میکروفون
+</button>
+
+<button class="secondary" onclick="stopSpeaking()">
+قطع صدای پاسخ
+</button>
+
 </div>
-<div id="status">آماده شروع جلسه هستیم.</div>
+
+<div id="voiceIndicator" class="voice-indicator">
+<span class="voice-dot"></span>
+در حال شنیدن صدای شما...
+</div>
+
+<div id="status">
+آماده شروع جلسه هستیم.
+</div>
+
 </section>
 
 <section class="panel">
+
 <h2>متن مکالمه جلسه</h2>
+
 <div id="conversation"></div>
+
 <div class="controls">
-<button class="secondary" onclick="clearConversation()">پاک کردن مکالمه</button>
+<button class="secondary" onclick="clearConversation()">
+پاک کردن مکالمه
+</button>
 </div>
+
 </section>
+
 </main>
 
 <script>
+
 const $ = id => document.getElementById(id);
+
 let recognition = null;
 let listening = false;
-let sessionId = localStorage.getItem("meetingSession") || (
-"meeting-" + Date.now()
-);
-localStorage.setItem("meetingSession", sessionId);
+let requestInProgress = false;
+let manualStop = false;
+
+let sessionId =
+localStorage.getItem("meetingSession") ||
+("meeting-" + Date.now());
+
+localStorage.setItem("meetingSession",sessionId);
 
 $("webhookUrl").value =
 localStorage.getItem("projectWebhook") ||
 "https://akbari021.app.n8n.cloud/webhook/project-agent";
 
+
+/* وضعیت سیستم */
+
 function setStatus(text){
 $("status").textContent = text;
 }
 
+
+/* ذخیره آدرس */
+
 function saveSettings(){
+
 const url = $("webhookUrl").value.trim();
+
 if(!url.startsWith("https://")){
 setStatus("آدرس Webhook باید با https:// شروع شود.");
-return;
+return false;
 }
+
 localStorage.setItem("projectWebhook",url);
+
 setStatus("آدرس اتصال ذخیره شد.");
+
+return true;
 }
+
+
+/* نمایش پیام */
 
 function addMessage(type,title,text){
-const box=document.createElement("div");
-box.className="message "+type;
-const heading=document.createElement("strong");
-heading.textContent=title+" : ";
-const content=document.createElement("span");
-content.textContent=text;
+
+const box = document.createElement("div");
+
+box.className = "message " + type;
+
+const heading = document.createElement("strong");
+heading.textContent = title + " : ";
+
+const content = document.createElement("span");
+content.textContent = String(text);
+
 box.appendChild(heading);
 box.appendChild(content);
+
 $("conversation").appendChild(box);
-$("conversation").scrollTop=$("conversation").scrollHeight;
+
+$("conversation").scrollTop =
+$("conversation").scrollHeight;
+
 }
+
+
+/* اطلاعات ایجنت */
 
 function getAgentInfo(){
-const value=$("agent").value;
-return value==="scheduler"
-? {agent:"scheduler",name:"ایجنت برنامه‌ریزی و زمان‌بندی"}
-: {agent:"information",name:"ایجنت اطلاعات و تحلیل"};
+
+const value = $("agent").value;
+
+return value === "scheduler"
+? {
+agent:"scheduler",
+name:"ایجنت برنامه‌ریزی و زمان‌بندی"
+}
+: {
+agent:"information",
+name:"ایجنت اطلاعات و تحلیل"
+};
+
 }
 
+
+/* تست اتصال */
+
 async function testConnection(){
-saveSettings();
-const url=$("webhookUrl").value.trim();
+
+if(!saveSettings()) return;
+
+const url = $("webhookUrl").value.trim();
+
 setStatus("در حال بررسی اتصال...");
+
 try{
-const response=await fetch(url,{
+
+const response = await fetch(url,{
 method:"POST",
-headers:{"Content-Type":"text/plain"},
+headers:{
+"Content-Type":"text/plain"
+},
 body:JSON.stringify({
 message:"تست اتصال",
 agent:"information",
@@ -157,36 +410,69 @@ agent_name:"ایجنت اطلاعات و تحلیل",
 session:sessionId
 })
 });
-if(!response.ok) throw new Error("HTTP "+response.status);
-setStatus("اتصال برقرار شد. پاسخ سرور دریافت شد.");
-}catch(error){
-setStatus("اتصال ناموفق بود: "+error.message+
-" | اگر خطای Failed to fetch دیدید، تنظیمات CORS در n8n باید بررسی شود.");
-}
+
+if(!response.ok){
+throw new Error("HTTP " + response.status);
 }
 
+setStatus("اتصال برقرار شد. پاسخ سرور دریافت شد.");
+
+}catch(error){
+
+setStatus(
+"اتصال ناموفق بود: " + error.message +
+" | تنظیمات CORS و آدرس Webhook را بررسی کنید."
+);
+
+}
+
+}
+
+
+/* ارسال سؤال به ایجنت */
+
 async function sendMessage(){
-const message=$("messageInput").value.trim();
+
+if(requestInProgress){
+setStatus("در حال پردازش درخواست قبلی هستیم. لطفاً صبر کنید.");
+return;
+}
+
+const message = $("messageInput").value.trim();
+
 if(!message){
 setStatus("ابتدا پرسش خود را وارد کنید.");
 return;
 }
-const url=$("webhookUrl").value.trim();
+
+const url = $("webhookUrl").value.trim();
+
 if(!url){
 setStatus("آدرس Webhook وارد نشده است.");
 return;
 }
-saveSettings();
-const selected=getAgentInfo();
+
+if(!saveSettings()) return;
+
+const selected = getAgentInfo();
+
 addMessage("user","مدیر جلسه",message);
-$("messageInput").value="";
-$("sendBtn").disabled=true;
+
+$("messageInput").value = "";
+
+requestInProgress = true;
+$("sendBtn").disabled = true;
+$("micBtn").disabled = true;
+
 setStatus("در حال ارسال پرسش و دریافت پاسخ از ایجنت...");
 
 try{
-const response=await fetch(url,{
+
+const response = await fetch(url,{
 method:"POST",
-headers:{"Content-Type":"text/plain"},
+headers:{
+"Content-Type":"text/plain"
+},
 body:JSON.stringify({
 message:message,
 agent:selected.agent,
@@ -194,117 +480,302 @@ agent_name:selected.name,
 session:sessionId
 })
 });
-if(!response.ok) throw new Error("خطای سرور: "+response.status);
 
-const data=await response.json();
-const reply=data.reply || data.response || data.text ||
-data.output || "پاسخی از ایجنت دریافت نشد.";
+if(!response.ok){
+throw new Error("خطای سرور: " + response.status);
+}
+
+const data = await response.json();
+
+const reply =
+data.reply ||
+data.response ||
+data.text ||
+data.output ||
+"پاسخی از ایجنت دریافت نشد.";
 
 addMessage("agent-message",selected.name,reply);
+
 setStatus("پاسخ دریافت شد.");
+
 speak(reply);
+
 }catch(error){
-addMessage("system","خطا",error.message+
-" — اگر Failed to fetch مشاهده می‌کنید، احتمالاً مشکل CORS یا آدرس Webhook است.");
-setStatus("ارسال ناموفق بود. تنظیمات اتصال n8n باید بررسی شود.");
+
+addMessage(
+"system",
+"خطا",
+error.message +
+" — اگر Failed to fetch مشاهده می‌کنید، احتمالاً مشکل CORS یا آدرس Webhook است."
+);
+
+setStatus("ارسال ناموفق بود. تنظیمات اتصال n8n را بررسی کنید.");
+
 }finally{
-$("sendBtn").disabled=false;
+
+requestInProgress = false;
+$("sendBtn").disabled = false;
+$("micBtn").disabled = false;
+
 }
+
 }
+
+
+/* شروع تشخیص گفتار فارسی */
 
 function startListening(){
+
 const SpeechRecognition =
-window.SpeechRecognition || window.webkitSpeechRecognition;
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
 
 if(!SpeechRecognition){
-setStatus("مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید.");
+
+setStatus(
+"مرورگر شما تشخیص گفتار را پشتیبانی نمی‌کند. لطفاً از Chrome استفاده کنید."
+);
+
 return;
+
 }
-if(listening) return;
 
-recognition=new SpeechRecognition();
-recognition.lang="fa-IR";
-recognition.continuous=false;
-recognition.interimResults=true;
+if(listening || requestInProgress) return;
 
-recognition.onstart=()=>{
-listening=true;
-$("micBtn").disabled=true;
+stopSpeaking();
+
+recognition = new SpeechRecognition();
+
+recognition.lang = "fa-IR";
+recognition.continuous = false;
+recognition.interimResults = true;
+recognition.maxAlternatives = 1;
+
+let finalText = "";
+
+manualStop = false;
+
+recognition.onstart = () => {
+
+listening = true;
+
+$("micBtn").disabled = true;
+
+$("voiceIndicator").classList.add("active");
+
+$("messageInput").value = "";
+
 setStatus("🎙 در حال شنیدن صدای شما...");
+
 };
 
-recognition.onresult=(event)=>{
-let finalText="";
-let interimText="";
-for(let i=event.resultIndex;i<event.results.length;i++){
-if(event.results[i].isFinal) finalText+=event.results[i][0].transcript;
-else interimText+=event.results[i][0].transcript;
-}
-$("messageInput").value=finalText || interimText;
-};
+recognition.onresult = (event) => {
 
-recognition.onerror=(event)=>{
-setStatus("خطای میکروفون: "+event.error+
-" | مجوز میکروفون و تنظیمات مرورگر را بررسی کنید.");
-};
+let interimText = "";
 
-recognition.onend=()=>{
-listening=false;
-$("micBtn").disabled=false;
-if($("messageInput").value.trim()){
-setStatus("گفتار تشخیص داده شد. برای ارسال، دکمه ارسال پرسش را بزنید.");
+for(let i = event.resultIndex; i < event.results.length; i++){
+
+const transcript = event.results[i][0].transcript;
+
+if(event.results[i].isFinal){
+
+finalText += transcript + " ";
+
 }else{
-setStatus("شنیدن صدا پایان یافت.");
+
+interimText += transcript;
+
 }
+
+}
+
+$("messageInput").value =
+(finalText + interimText).trim();
+
+};
+
+recognition.onerror = (event) => {
+
+setStatus(
+"خطای تشخیص گفتار: " + event.error +
+" | مجوز میکروفون و تنظیمات مرورگر را بررسی کنید."
+);
+
+};
+
+recognition.onend = () => {
+
+listening = false;
+
+$("micBtn").disabled = requestInProgress;
+
+$("voiceIndicator").classList.remove("active");
+
+const recognizedText = finalText.trim();
+
+if(recognizedText && !manualStop){
+
+$("messageInput").value = recognizedText;
+
+setStatus("گفتار دریافت شد؛ در حال ارسال خودکار پرسش...");
+
+sendMessage();
+
+}else if(manualStop){
+
+setStatus("میکروفون متوقف شد. متن تشخیص‌داده‌شده در کادر باقی مانده است.");
+
+}else{
+
+setStatus("گفتاری تشخیص داده نشد. دوباره تلاش کنید.");
+
+}
+
 };
 
 try{
+
 recognition.start();
+
 }catch(error){
-listening=false;
-$("micBtn").disabled=false;
-setStatus("شروع میکروفون ناموفق بود: "+error.message);
+
+listening = false;
+
+$("micBtn").disabled = false;
+
+$("voiceIndicator").classList.remove("active");
+
+setStatus("شروع میکروفون ناموفق بود: " + error.message);
+
 }
+
 }
+
+
+/* توقف میکروفون */
 
 function stopListening(){
+
 if(recognition && listening){
+
+manualStop = true;
 recognition.stop();
+
+}else{
+
+listening = false;
+
+$("micBtn").disabled = false;
+
+$("voiceIndicator").classList.remove("active");
+
+setStatus("میکروفون متوقف است.");
+
 }
-listening=false;
-$("micBtn").disabled=false;
-setStatus("میکروفون متوقف شد.");
+
 }
+
+
+/* پخش پاسخ با صدای فارسی */
 
 function speak(text){
+
 stopSpeaking();
+
 if(!("speechSynthesis" in window)){
+
 setStatus("پخش صوتی در این مرورگر پشتیبانی نمی‌شود.");
+
 return;
-}
-const utterance=new SpeechSynthesisUtterance(text);
-utterance.lang="fa-IR";
-utterance.rate=0.95;
-utterance.onstart=()=>setStatus("در حال پخش صوتی پاسخ...");
-utterance.onend=()=>setStatus("پاسخ صوتی پایان یافت.");
-utterance.onerror=()=>setStatus("پخش صوتی پاسخ با خطا مواجه شد.");
-speechSynthesis.speak(utterance);
+
 }
 
+const utterance = new SpeechSynthesisUtterance(String(text));
+
+utterance.lang = "fa-IR";
+utterance.rate = 0.92;
+utterance.pitch = 1;
+utterance.volume = 1;
+
+const voices = speechSynthesis.getVoices();
+
+const persianVoice = voices.find(voice =>
+voice.lang &&
+voice.lang.toLowerCase().startsWith("fa")
+);
+
+if(persianVoice){
+utterance.voice = persianVoice;
+}
+
+utterance.onstart = () => {
+
+setStatus("🔊 در حال خواندن پاسخ ایجنت به زبان فارسی...");
+
+};
+
+utterance.onend = () => {
+
+setStatus("پاسخ کامل شد. آماده دریافت سؤال بعدی هستیم.");
+
+};
+
+utterance.onerror = () => {
+
+setStatus("پخش صوتی پاسخ با خطا مواجه شد.");
+
+};
+
+speechSynthesis.speak(utterance);
+
+}
+
+
+/* بارگذاری صداهای مرورگر */
+
+if("speechSynthesis" in window){
+
+speechSynthesis.onvoiceschanged = () => {
+speechSynthesis.getVoices();
+};
+
+}
+
+
+/* قطع صدای پاسخ */
+
 function stopSpeaking(){
+
 if("speechSynthesis" in window){
 speechSynthesis.cancel();
 }
+
 }
+
+
+/* پاک کردن مکالمه */
 
 function clearConversation(){
-$("conversation").innerHTML="";
+
+$("conversation").innerHTML = "";
+
 setStatus("متن مکالمه پاک شد.");
+
 }
 
+
+/* ارسال با کلید Enter */
+
 $("messageInput").addEventListener("keydown",event=>{
-if(event.key==="Enter") sendMessage();
+
+if(event.key === "Enter"){
+event.preventDefault();
+sendMessage();
+}
+
 });
+
 </script>
+
 </body>
 </html>
