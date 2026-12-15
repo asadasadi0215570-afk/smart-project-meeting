@@ -490,10 +490,6 @@
   </main>
 
   <script>
-    /**
-     * رجیستری ایجنت‌ها: برای افزودن ایجنت‌های آینده (گزارش‌گیری، جلسات، پیگیری مصوبات، تحلیل عملکرد، ریسک و...)
-     * کافی است یک آبجکت جدید به این آرایه اضافه کنید.
-     */
     const AGENTS_CONFIG = [
       {
         id: "information",
@@ -533,7 +529,6 @@
     let sessionId = localStorage.getItem("pmSessionId") || ("pm-session-" + Date.now());
     localStorage.setItem("pmSessionId", sessionId);
 
-    // وضعیت مکالمه متنی و صوتی
     let textSending = false;
     let voiceConnected = false;
     let setupReady = false;
@@ -712,8 +707,6 @@
       return true;
     }
 
-    /* ---------------- ارتباط با Workflow اصلی پروژه‌ها ---------------- */
-
     async function callProjectAgentApi(message) {
       const agent = getSelectedAgent();
       const url = $("webhookUrl").value.trim();
@@ -771,8 +764,6 @@
       }
     }
 
-    /* ---------------- دریافت توکن موقت Gemini Live از n8n ---------------- */
-
     async function getGeminiLiveToken() {
       const res = await fetch($("tokenWebhookUrl").value.trim(), {
         method: "POST",
@@ -805,8 +796,6 @@
       }
       return String(token).trim();
     }
-
-    /* ---------------- ابزارهای صوتی PCM برای Gemini Live ---------------- */
 
     function float32ToInt16Base64(float32Array) {
       const int16 = new Int16Array(float32Array.length);
@@ -920,8 +909,6 @@
       });
     }
 
-    /* ---------------- شروع و مدیریت نشست صوتی Gemini Live ---------------- */
-
     async function startRealtime() {
       if (voiceConnected) return;
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -934,7 +921,6 @@
       setStatus("در حال دریافت توکن موقت Gemini Live از n8n...");
 
       try {
-        // ابتدا مجوز میکروفون را می‌گیریم تا توکن موقت قبل از استفاده منقضی نشود
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
@@ -946,17 +932,10 @@
         const token = await getGeminiLiveToken();
         const modelName = ($("liveModelInput").value.trim() || DEFAULT_LIVE_MODEL);
 
-        setStatus("در حال برقراری دست‌دهی WebSocket با Gemini Live...");
+        setStatus("در حال برقراری ارتباط WebSocket با Gemini Live...");
 
-        // تلاش اول با پارامتر key (استاندارد auth_tokens در BidiGenerateContentConstrained)
-        const primaryUrl = `${GEMINI_LIVE_WS_BASE}?key=${encodeURIComponent(token)}`;
-        try {
-          liveWs = await openLiveSocket(primaryUrl);
-        } catch (firstErr) {
-          // تلاش دوم با access_token در صورت نیاز
-          const fallbackUrl = `${GEMINI_LIVE_WS_BASE}?access_token=${encodeURIComponent(token)}`;
-          liveWs = await openLiveSocket(fallbackUrl);
-        }
+        const liveUrl = `${GEMINI_LIVE_WS_BASE}?access_token=${encodeURIComponent(token)}`;
+        liveWs = await openLiveSocket(liveUrl);
 
         setupReady = false;
         voiceConnected = true;
@@ -995,7 +974,6 @@
           stopRealtime(false);
         };
 
-        // شروع ضبط میکروفون (ارسال صدا فقط پس از setupComplete انجام می‌شود)
         inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const source = inputAudioCtx.createMediaStreamSource(micStream);
         micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -1019,7 +997,6 @@
         source.connect(micProcessor);
         micProcessor.connect(inputAudioCtx.destination);
 
-        // ارسال پیام اولیه setup
         const activeAgent = getSelectedAgent();
         liveWs.send(JSON.stringify({
           setup: {
@@ -1069,7 +1046,6 @@
     }
 
     async function handleGeminiLiveMessage(msg) {
-      // تایید آماده بودن نشست از طرف سرور
       if (msg.setupComplete) {
         setupReady = true;
         setConnectionUI("متصل به Gemini Live", true);
