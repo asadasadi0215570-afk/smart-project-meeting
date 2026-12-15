@@ -4,1242 +4,981 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جلسه هوشمند مدیریت پروژه</title>
+<title>دستیار هوشمند مدیریت پروژه</title>
 
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;font-family:Tahoma,Arial;
-background:#f3f6fb;color:#172033
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#081426;
+  color:#edf4ff;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
 }
-header{
-background:linear-gradient(120deg,#102541,#1769aa);
-color:white;padding:25px;text-align:center
+.app{
+  width:100%;
+  max-width:760px;
+  background:#10213a;
+  border:1px solid #263d5d;
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 20px 70px #0008;
 }
-header h1{margin:0 0 10px;font-size:24px}
-main{max-width:1050px;margin:25px auto;padding:0 15px}
-.panel{
-background:white;border-radius:15px;padding:20px;
-margin-bottom:18px;box-shadow:0 3px 16px #0000000c
+.header{text-align:center;margin-bottom:22px}
+.header h1{font-size:23px;margin:0 0 9px}
+.header p{color:#9db2ce;font-size:13px;margin:0}
+.status{
+  background:#0a192d;
+  border:1px solid #29415f;
+  border-radius:12px;
+  padding:13px;
+  margin-bottom:18px;
+  font-size:13px;
+  color:#a9c2e2;
+  text-align:center;
 }
-.agents{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.agent{
-border:1px solid #dce4ef;border-radius:12px;
-padding:17px;background:#fbfdff
+.status.ok{color:#5ce0a0}
+.status.error{color:#ff8585}
+label{display:block;font-size:13px;margin:13px 0 8px;color:#c5d5e9}
+select,input{
+  width:100%;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid #365273;
+  background:#0a192d;
+  color:white;
+  font-size:14px;
+  outline:none;
 }
-.agent h3{margin:0 0 10px}
-.agent p{color:#667085;font-size:13px;line-height:1.9}
-button,input,select{font-family:inherit;font-size:14px}
+.controls{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:16px;
+}
 button{
-border:0;border-radius:9px;padding:12px 17px;
-cursor:pointer;background:#1769aa;color:white;transition:.2s
+  border:0;
+  border-radius:11px;
+  padding:14px 12px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
 }
-button:hover{filter:brightness(1.1)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.secondary{background:#64748b}
-button.danger{background:#c0392b}
-button.success{background:#168653}
-button.purple{background:#7045a5}
-input,select{
-width:100%;padding:12px;border:1px solid #ccd5e1;
-border-radius:9px;margin:7px 0 15px;background:white
-}
-label{font-size:13px;font-weight:bold}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.controls button{flex:1;min-width:130px}
-#status{
-padding:13px;border-radius:9px;background:#eef4fb;
-margin-top:15px;font-size:13px;line-height:2;
-overflow-wrap:anywhere
-}
-#conversation{
-height:350px;overflow:auto;background:#f8fafc;
-border:1px solid #e4eaf1;border-radius:10px;padding:13px
+.primary{background:#2375e1;color:white}
+.secondary{background:#203c5f;color:#e8f2ff}
+.danger{background:#963d4b;color:white}
+.send{background:#16a477;color:white}
+button:not(:disabled):active{transform:scale(.98)}
+.chat{
+  margin-top:20px;
+  height:290px;
+  overflow-y:auto;
+  padding:12px;
+  background:#09182b;
+  border:1px solid #263e5c;
+  border-radius:13px;
 }
 .message{
-padding:12px;margin:8px 0;border-radius:10px;
-line-height:1.9;white-space:pre-wrap;
-font-size:14px;overflow-wrap:anywhere
+  padding:11px 13px;
+  margin-bottom:10px;
+  border-radius:11px;
+  line-height:1.9;
+  font-size:13px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-.user{background:#e5f1ff}
-.agent-message{background:#e9f7ef}
-.system{background:#fff3d9;color:#795500}
-.small{font-size:12px;color:#667085;line-height:1.9}
-.indicator{
-display:flex;align-items:center;gap:9px;
-margin-top:14px;font-size:13px;color:#64748b
+.user{background:#1b4778;margin-left:25px}
+.assistant{background:#1b304a;margin-right:25px}
+.system{background:#352f25;color:#f5d69c;text-align:center}
+.input-row{
+  display:flex;
+  gap:9px;
+  margin-top:12px;
 }
-.dot{width:10px;height:10px;border-radius:50%;background:#94a3b8}
-.dot.active{
-background:#16a36a;box-shadow:0 0 0 5px #16a36a22;
-animation:pulse 1.3s infinite
+.input-row input{flex:1;min-width:0}
+.input-row button{min-width:85px}
+.footer{
+  margin-top:16px;
+  color:#8198b6;
+  font-size:11px;
+  text-align:center;
+  line-height:1.8;
 }
-@keyframes pulse{50%{box-shadow:0 0 0 9px #16a36a08}}
-.connection{
-display:inline-block;padding:6px 11px;border-radius:20px;
-background:#edf2f7;font-size:12px;margin-top:10px
-}
-.connection.online{background:#e3f7ec;color:#168653}
-@media(max-width:650px){
-.agents{grid-template-columns:1fr}
-header h1{font-size:19px}
-.controls button{min-width:100%}
+@media(max-width:500px){
+  .app{padding:15px}
+  .header h1{font-size:19px}
+  .controls{grid-template-columns:1fr 1fr}
+  .chat{height:260px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<header>
-<h1>جلسه هوشمند مدیریت پروژه</h1>
-<div>دستیار صوتی هوشمند برنامه‌ریزی و تحلیل پروژه‌ها</div>
-<div id="connectionBadge" class="connection">اتصال برقرار نشده</div>
-</header>
+  <div class="header">
+    <h1>دستیار هوشمند مدیریت پروژه</h1>
+    <p>ارتباط صوتی و متنی با دستیارهای پروژه</p>
+  </div>
 
-<main>
+  <div id="status" class="status">
+    آماده اتصال
+  </div>
 
-<section class="panel">
-<h2>ایجنت‌های جلسه</h2>
-<div class="agents">
-<div class="agent">
-<h3>📅 ایجنت برنامه‌ریزی و زمان‌بندی</h3>
-<p>تحلیل پیشرفت، تأخیرات، انحراف برنامه، ریسک‌ها و وضعیت زمان‌بندی پروژه‌ها.</p>
+  <label for="agentSelect">انتخاب دستیار پروژه</label>
+  <select id="agentSelect">
+    <option value="information">دستیار اطلاعات پروژه</option>
+    <option value="scheduler">دستیار زمان‌بندی و کنترل پروژه</option>
+  </select>
+
+  <div class="controls">
+    <button id="startBtn" class="primary">
+      شروع مکالمه صوتی
+    </button>
+    <button id="stopBtn" class="danger" disabled>
+      پایان مکالمه
+    </button>
+  </div>
+
+  <div id="chat" class="chat">
+    <div class="message system">
+      برای شروع، دکمه شروع مکالمه صوتی را بزنید.
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input id="textInput" type="text"
+      placeholder="پیام خود را بنویسید...">
+    <button id="sendBtn" class="send" disabled>ارسال</button>
+  </div>
+
+  <div class="footer">
+    اتصال صوتی مستقیم به Gemini Live API
+    <br>
+    پردازش درخواست‌های پروژه از طریق n8n
+  </div>
+
 </div>
-<div class="agent">
-<h3>📊 ایجنت اطلاعات و تحلیل</h3>
-<p>آمار پروژه‌ها، گزارش مدیریتی، اطلاعات پروژه‌ها، مقایسه و تحلیل عملکرد.</p>
-</div>
-</div>
-</section>
-
-<section class="panel">
-<h2>تنظیمات اتصال</h2>
-
-<label>Webhook اصلی Project Agent</label>
-<input id="webhookUrl" type="url"
-value="https://akbari021.app.n8n.cloud/webhook/project-agent"
-dir="ltr">
-
-<label>Webhook دریافت توکن Gemini</label>
-<input id="tokenWebhookUrl" type="url"
-value="https://akbari021.app.n8n.cloud/webhook/meeting-token"
-dir="ltr">
-
-<div class="controls">
-<button onclick="saveSettings()">ذخیره تنظیمات</button>
-</div>
-
-<p class="small">
-کلید اصلی Gemini در Credential مربوط به n8n باقی می‌ماند.
-توکن موقت فقط برای اتصال جاری استفاده می‌شود.
-</p>
-</section>
-
-<section class="panel">
-<h2>مدیریت جلسه صوتی</h2>
-
-<label>انتخاب ایجنت پروژه</label>
-<select id="agent">
-<option value="scheduler">ایجنت برنامه‌ریزی و زمان‌بندی</option>
-<option value="information">ایجنت اطلاعات و تحلیل</option>
-</select>
-
-<div class="controls">
-<button id="startBtn" class="success" onclick="startRealtime()">
-🎙 شروع مکالمه صوتی
-</button>
-<button id="stopBtn" class="danger" onclick="stopRealtime()" disabled>
-پایان مکالمه
-</button>
-<button class="secondary" onclick="stopSpeaking()">
-قطع صدای پاسخ
-</button>
-</div>
-
-<div class="indicator">
-<span id="voiceDot" class="dot"></span>
-<span id="voiceState">میکروفون غیرفعال است</span>
-</div>
-
-<label>ارسال پرسش متنی</label>
-<input id="messageInput" placeholder="مثلاً تعداد کل پروژه‌ها چقدر است؟">
-
-<div class="controls">
-<button id="sendBtn" onclick="sendMessage()">ارسال پرسش متنی</button>
-</div>
-
-<div id="status">آماده شروع جلسه هستیم.</div>
-
-<p class="small">
-برای مکالمه صوتی، دکمه شروع را بزنید و اجازه دسترسی به میکروفون را بدهید.
-</p>
-</section>
-
-<section class="panel">
-<h2>متن مکالمه جلسه</h2>
-<div id="conversation"></div>
-<div class="controls">
-<button class="secondary" onclick="clearConversation()">پاک کردن مکالمه</button>
-</div>
-</section>
-
-</main>
 
 <script>
-"use strict";
+/* =========================================
+   1. تنظیمات اتصال
+========================================= */
 
-const $ = id => document.getElementById(id);
+// وبهوک دریافت توکن Gemini در n8n
+const TOKEN_WEBHOOK =
+  "https://akbari021.app.n8n.cloud/webhook/meeting-token";
 
-const DEFAULT_PROJECT_URL =
-"https://akbari021.app.n8n.cloud/webhook/project-agent";
+// وبهوک اصلی Project Agent در n8n
+const PROJECT_WEBHOOK =
+  "https://akbari021.app.n8n.cloud/webhook/project-agent";
 
-const DEFAULT_TOKEN_URL =
-"https://akbari021.app.n8n.cloud/webhook/meeting-token";
+// مدل فعلی نمونه رسمی Gemini Live
+const GEMINI_MODEL = "gemini-4-live";
 
-/* مدل فعلی Gemini Live */
-const GEMINI_MODEL = "models/gemini-3.8-live";
+// نسخه API
+const GEMINI_API_VERSION = "v1beta";
 
-let ws = null;
+// نرخ نمونه‌برداری صدای ورودی
+const INPUT_SAMPLE_RATE = 16000;
+
+// نرخ نمونه‌برداری صدای خروجی Gemini
+const OUTPUT_SAMPLE_RATE = 24000;
+
+
+/* =========================================
+   2. متغیرهای اصلی
+========================================= */
+
+let socket = null;
 let audioContext = null;
-let localStream = null;
+let micStream = null;
+let processor = null;
 let micSource = null;
-let micProcessor = null;
-let micGain = null;
 
-let connected = false;
-let connecting = false;
-let busy = false;
-let requestInProgress = false;
+let isConnected = false;
+let isStarting = false;
+let isMicActive = false;
 
 let playbackTime = 0;
-let activeAudioSources = new Set();
+let activeAgent = "information";
 
-let sessionId =
-localStorage.getItem("meetingSession") ||
-("meeting-" + Date.now());
-
-localStorage.setItem("meetingSession",sessionId);
-
-$("webhookUrl").value =
-localStorage.getItem("projectWebhook") || DEFAULT_PROJECT_URL;
-
-$("tokenWebhookUrl").value =
-localStorage.getItem("tokenWebhook") || DEFAULT_TOKEN_URL;
+const statusEl = document.getElementById("status");
+const chatEl = document.getElementById("chat");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const sendBtn = document.getElementById("sendBtn");
+const textInput = document.getElementById("textInput");
+const agentSelect = document.getElementById("agentSelect");
 
 
-/* ابزارهای عمومی */
+/* =========================================
+   3. ابزارهای رابط کاربری
+========================================= */
 
-function setStatus(text){
-$("status").textContent = text;
+function setStatus(message, type = "") {
+  statusEl.textContent = message;
+  statusEl.className = "status " + type;
 }
 
-function setVoiceState(text,active=false){
-$("voiceState").textContent = text;
-$("voiceDot").classList.toggle("active",active);
+function addMessage(text, type = "assistant") {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
 }
 
-function setConnectionStatus(status){
-const badge = $("connectionBadge");
-badge.textContent = status;
-badge.classList.toggle("online",status === "متصل");
-}
-
-function addMessage(type,title,text){
-const box = document.createElement("div");
-box.className = "message " + type;
-
-const heading = document.createElement("strong");
-heading.textContent = title + " : ";
-
-const content = document.createElement("span");
-content.textContent = String(text);
-
-box.appendChild(heading);
-box.appendChild(content);
-
-$("conversation").appendChild(box);
-$("conversation").scrollTop = $("conversation").scrollHeight;
-}
-
-function getAgentInfo(){
-const value = $("agent").value;
-
-return value === "scheduler"
-? {
-agent:"scheduler",
-name:"ایجنت برنامه‌ریزی و زمان‌بندی"
-}
-: {
-agent:"information",
-name:"ایجنت اطلاعات و تحلیل"
-};
-}
-
-function saveSettings(){
-const project = $("webhookUrl").value.trim();
-const token = $("tokenWebhookUrl").value.trim();
-
-if(!project.startsWith("https://") ||
-!token.startsWith("https://")){
-setStatus("آدرس Webhook باید با HTTPS شروع شود.");
-return false;
-}
-
-try{
-new URL(project);
-new URL(token);
-}catch(e){
-setStatus("آدرس Webhook معتبر نیست.");
-return false;
-}
-
-localStorage.setItem("projectWebhook",project);
-localStorage.setItem("tokenWebhook",token);
-
-setStatus("تنظیمات ذخیره شدند.");
-return true;
+function updateButtons() {
+  startBtn.disabled = isConnected || isStarting;
+  stopBtn.disabled = !isConnected && !isStarting;
+  sendBtn.disabled = !isConnected;
 }
 
 
-/* دریافت توکن Gemini از n8n */
+/* =========================================
+   4. دریافت توکن از n8n
+========================================= */
 
-async function getRealtimeToken(){
+async function getGeminiToken() {
 
-const url = $("tokenWebhookUrl").value.trim();
+  const response = await fetch(TOKEN_WEBHOOK, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      source: "smart-project-meeting"
+    })
+  });
 
-const response = await fetch(url,{
-method:"POST",
-headers:{"Content-Type":"text/plain"},
-body:JSON.stringify({session:sessionId})
+  if (!response.ok) {
+    throw new Error(
+      "خطا در دریافت توکن از n8n. HTTP " +
+      response.status
+    );
+  }
+
+  const data = await response.json();
+
+  // پشتیبانی از ساختارهای مختلف پاسخ n8n
+  const token =
+    data.name ||
+    data.body?.name ||
+    data.data?.name;
+
+  if (!token || !token.startsWith("auth_tokens/")) {
+    console.error("Token response structure:", data);
+    throw new Error(
+      "توکن معتبر در پاسخ n8n پیدا نشد."
+    );
+  }
+
+  return token;
+}
+
+
+/* =========================================
+   5. اتصال WebSocket به Gemini
+========================================= */
+
+async function connectGemini(token) {
+
+  const wsUrl =
+    "wss://generativelanguage.googleapis.com/ws/" +
+    "google.ai.generativelanguage." +
+    GEMINI_API_VERSION +
+    ".GenerativeService.BidiGenerateContentConstrained" +
+    "?access_token=" + token;
+
+  return new Promise((resolve, reject) => {
+
+    socket = new WebSocket(wsUrl);
+
+    const timeout = setTimeout(() => {
+      if (socket && socket.readyState !== WebSocket.OPEN) {
+        socket.close();
+        reject(new Error("مهلت اتصال به Gemini تمام شد."));
+      }
+    }, 20000);
+
+    socket.onopen = () => {
+      clearTimeout(timeout);
+
+      sendSetupMessage();
+
+      setStatus("اتصال برقرار شد؛ در حال آماده‌سازی...", "");
+    };
+
+    socket.onmessage = async (event) => {
+      let raw;
+
+      if (event.data instanceof Blob) {
+        raw = await event.data.text();
+      } else {
+        raw = event.data;
+      }
+
+      let data;
+
+      try {
+        data = JSON.parse(raw);
+      } catch (error) {
+        console.error("Invalid Gemini message:", raw);
+        return;
+      }
+
+      handleGeminiMessage(data);
+
+      if (data.setupComplete) {
+        isConnected = true;
+        isStarting = false;
+        updateButtons();
+        setStatus("دستیار صوتی آماده است.", "ok");
+        resolve();
+      }
+    };
+
+    socket.onerror = (event) => {
+      clearTimeout(timeout);
+      console.error("Gemini WebSocket error:", event);
+
+      isConnected = false;
+      isStarting = false;
+      updateButtons();
+
+      reject(new Error(
+        "اتصال WebSocket به Gemini برقرار نشد."
+      ));
+    };
+
+    socket.onclose = (event) => {
+      clearTimeout(timeout);
+
+      console.log(
+        "Gemini socket closed:",
+        event.code,
+        event.reason
+      );
+
+      isConnected = false;
+      isStarting = false;
+      updateButtons();
+
+      if (event.code !== 1000) {
+        setStatus(
+          "ارتباط قطع شد. کد خطا: " + event.code,
+          "error"
+        );
+      }
+    };
+  });
+}
+
+
+/* =========================================
+   6. پیام راه‌اندازی Gemini
+========================================= */
+
+function sendSetupMessage() {
+
+  const systemInstruction = `
+تو دستیار هوشمند مدیریت پروژه هستی.
+با کاربر به زبان فارسی صحبت کن.
+پاسخ‌ها روشن، دقیق و حرفه‌ای باشند.
+
+وظیفه تو:
+1. فهم سؤال کاربر درباره پروژه‌ها.
+2. تشخیص اینکه درخواست به اطلاعات پروژه مربوط است
+   یا زمان‌بندی و کنترل پروژه.
+3. برای پاسخ به اطلاعات واقعی پروژه، ابزار
+   ask_project_agent را فراخوانی کن.
+4. اطلاعات پروژه را حدس نزن.
+5. اگر داده‌ای در پاسخ ابزار وجود ندارد،
+   صریحاً اعلام کن.
+6. نتیجه ابزار را به زبان فارسی و قابل فهم بیان کن.
+
+دستیار انتخاب‌شده توسط کاربر:
+${activeAgent === "scheduler"
+  ? "دستیار زمان‌بندی و کنترل پروژه"
+  : "دستیار اطلاعات پروژه"}
+
+در صورت نیاز به اطلاعات واقعی، حتماً ابزار را فراخوانی کن.
+`;
+
+  const setupMessage = {
+    setup: {
+      model: "models/" + GEMINI_MODEL,
+
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: "Fola"
+            }
+          }
+        }
+      },
+
+      systemInstruction: {
+        parts: [
+          { text: systemInstruction }
+        ]
+      },
+
+      tools: [
+        {
+          functionDeclarations: [
+            {
+              name: "ask_project_agent",
+              description:
+                "ارسال سؤال کاربر به دستیار پروژه در n8n و دریافت پاسخ واقعی از اطلاعات پروژه‌ها.",
+
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  question: {
+                    type: "STRING",
+                    description: "سؤال کامل کاربر درباره پروژه"
+                  }
+                },
+                required: ["question"]
+              }
+            }
+          ]
+        }
+      ],
+
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+
+      realtimeInputConfig: {
+        automaticActivityDetection: {
+          disabled: false,
+          silenceDurationMs: 800,
+          prefixPaddingMs: 300
+        }
+      }
+    }
+  };
+
+  socket.send(JSON.stringify(setupMessage));
+}
+
+
+/* =========================================
+   7. دریافت پیام‌های Gemini
+========================================= */
+
+function handleGeminiMessage(data) {
+
+  if (data.error) {
+    console.error("Gemini server error:", data.error);
+
+    addMessage(
+      "خطای Gemini: " +
+      (data.error.message || "خطای نامشخص"),
+      "system"
+    );
+    return;
+  }
+
+  const serverContent = data.serverContent;
+
+  if (serverContent) {
+
+    // متن تشخیص داده‌شده از صدای کاربر
+    if (serverContent.inputTranscription?.text) {
+      const text = serverContent.inputTranscription.text;
+
+      if (serverContent.inputTranscription.finished) {
+        addMessage("شما: " + text, "user");
+      }
+    }
+
+    // متن پاسخ صوتی Gemini
+    if (serverContent.outputTranscription?.text) {
+      const text = serverContent.outputTranscription.text;
+
+      if (serverContent.outputTranscription.finished) {
+        addMessage(text, "assistant");
+      }
+    }
+
+    // دریافت صوت خروجی
+    const parts = serverContent.modelTurn?.parts || [];
+
+    for (const part of parts) {
+      if (part.inlineData?.data) {
+        playAudio(part.inlineData.data);
+      }
+
+      if (part.text) {
+        addMessage(part.text, "assistant");
+      }
+    }
+
+    if (serverContent.interrupted) {
+      playbackTime = audioContext
+        ? audioContext.currentTime
+        : 0;
+    }
+  }
+
+  // درخواست فراخوانی ابزار n8n
+  if (data.toolCall?.functionCalls) {
+    handleToolCalls(data.toolCall.functionCalls);
+  }
+}
+
+
+/* =========================================
+   8. اتصال به Project Agent در n8n
+========================================= */
+
+async function handleToolCalls(functionCalls) {
+
+  const responses = [];
+
+  for (const call of functionCalls) {
+
+    if (call.name !== "ask_project_agent") {
+      continue;
+    }
+
+    try {
+      const question = call.args?.question || "";
+
+      addMessage(
+        "در حال بررسی اطلاعات پروژه...",
+        "system"
+      );
+
+      const response = await fetch(PROJECT_WEBHOOK, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: question,
+          agent: activeAgent
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "خطای Project Agent: HTTP " + response.status
+        );
+      }
+
+      const result = await response.json();
+
+      const answer =
+        typeof result === "string"
+          ? result
+          : (
+              result.output ||
+              result.answer ||
+              result.text ||
+              result.response ||
+              result.message ||
+              JSON.stringify(result)
+            );
+
+      responses.push({
+        id: call.id,
+        name: call.name,
+        response: {
+          result: answer
+        }
+      });
+
+    } catch (error) {
+
+      console.error("Project Agent error:", error);
+
+      responses.push({
+        id: call.id,
+        name: call.name,
+        response: {
+          error: error.message
+        }
+      });
+    }
+  }
+
+  if (responses.length && socket?.readyState === WebSocket.OPEN) {
+
+    socket.send(JSON.stringify({
+      toolResponse: {
+        functionResponses: responses
+      }
+    }));
+  }
+}
+
+
+/* =========================================
+   9. تبدیل Base64 به صدای خروجی
+========================================= */
+
+function playAudio(base64Data) {
+
+  if (!audioContext) return;
+
+  try {
+    const binary = atob(base64Data);
+    const length = binary.length;
+    const pcm = new Int16Array(length / 2);
+
+    for (let i = 0; i < pcm.length; i++) {
+      const low = binary.charCodeAt(i * 2);
+      const high = binary.charCodeAt(i * 2 + 1);
+      let value = (high << 8) | low;
+
+      if (value >= 32768) value -= 65536;
+
+      pcm[i] = value;
+    }
+
+    const floatData = new Float32Array(pcm.length);
+
+    for (let i = 0; i < pcm.length; i++) {
+      floatData[i] = pcm[i] / 32768;
+    }
+
+    const buffer = audioContext.createBuffer(
+      1,
+      floatData.length,
+      OUTPUT_SAMPLE_RATE
+    );
+
+    buffer.copyToChannel(floatData, 0);
+
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioContext.destination);
+
+    const startAt = Math.max(
+      audioContext.currentTime,
+      playbackTime
+    );
+
+    source.start(startAt);
+    playbackTime = startAt + buffer.duration;
+
+  } catch (error) {
+    console.error("Audio playback error:", error);
+  }
+}
+
+
+/* =========================================
+   10. تبدیل نرخ نمونه‌برداری میکروفون
+========================================= */
+
+function resampleAudio(input, inputRate, outputRate) {
+
+  if (inputRate === outputRate) {
+    return input;
+  }
+
+  const ratio = inputRate / outputRate;
+  const outputLength = Math.floor(input.length / ratio);
+
+  const output = new Float32Array(outputLength);
+
+  for (let i = 0; i < outputLength; i++) {
+
+    const position = i * ratio;
+    const index = Math.floor(position);
+    const fraction = position - index;
+
+    const first = input[index] || 0;
+    const second = input[index + 1] || first;
+
+    output[i] = first + fraction * (second - first);
+  }
+
+  return output;
+}
+
+
+/* =========================================
+   11. تبدیل Float32 به PCM16
+========================================= */
+
+function floatTo16BitPCM(floatData) {
+
+  const buffer = new ArrayBuffer(floatData.length * 2);
+  const view = new DataView(buffer);
+
+  for (let i = 0; i < floatData.length; i++) {
+
+    let sample = Math.max(-1, Math.min(1, floatData[i]));
+
+    view.setInt16(
+      i * 2,
+      sample < 0
+        ? sample * 32768
+        : sample * 32767,
+      true
+    );
+  }
+
+  return buffer;
+}
+
+
+/* =========================================
+   12. تبدیل باینری به Base64
+========================================= */
+
+function arrayBufferToBase64(buffer) {
+
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  const chunkSize = 0x8000;
+
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
+  }
+
+  return btoa(binary);
+}
+
+
+/* =========================================
+   13. فعال‌سازی میکروفون
+========================================= */
+
+async function startMicrophone() {
+
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+
+  if (audioContext.state === "suspended") {
+    await audioContext.resume();
+  }
+
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    }
+  });
+
+  micSource = audioContext.createMediaStreamSource(micStream);
+
+  processor = audioContext.createScriptProcessor(
+    4096,
+    1,
+    1
+  );
+
+  processor.onaudioprocess = (event) => {
+
+    if (
+      !isConnected ||
+      !isMicActive ||
+      socket?.readyState !== WebSocket.OPEN
+    ) {
+      return;
+    }
+
+    const input = event.inputBuffer.getChannelData(0);
+
+    const resampled = resampleAudio(
+      input,
+      audioContext.sampleRate,
+      INPUT_SAMPLE_RATE
+    );
+
+    const pcmBuffer = floatTo16BitPCM(resampled);
+    const base64 = arrayBufferToBase64(pcmBuffer);
+
+    socket.send(JSON.stringify({
+      realtimeInput: {
+        audio: {
+          mimeType: "audio/pcm;rate=16000",
+          data: base64
+        }
+      }
+    }));
+  };
+
+  micSource.connect(processor);
+  processor.connect(audioContext.destination);
+
+  isMicActive = true;
+}
+
+
+/* =========================================
+   14. شروع مکالمه صوتی
+========================================= */
+
+async function startConversation() {
+
+  if (isStarting || isConnected) return;
+
+  isStarting = true;
+  updateButtons();
+
+  activeAgent = agentSelect.value;
+
+  try {
+
+    setStatus("در حال دریافت توکن Gemini...", "");
+
+    const token = await getGeminiToken();
+
+    setStatus("در حال اتصال به Gemini...", "");
+
+    await connectGemini(token);
+
+    setStatus("در حال فعال‌سازی میکروفون...", "");
+
+    await startMicrophone();
+
+    setStatus("مکالمه صوتی فعال است. صحبت کنید.", "ok");
+
+    addMessage(
+      "ارتباط برقرار شد. می‌توانید صحبت کنید.",
+      "system"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    isConnected = false;
+    isStarting = false;
+
+    updateButtons();
+
+    setStatus(error.message, "error");
+
+    addMessage(error.message, "system");
+
+    stopConversation();
+  }
+}
+
+
+/* =========================================
+   15. ارسال پیام متنی
+========================================= */
+
+function sendTextMessage() {
+
+  const message = textInput.value.trim();
+
+  if (!message || !isConnected) return;
+
+  addMessage(message, "user");
+
+  socket.send(JSON.stringify({
+    realtimeInput: {
+      text: message
+    }
+  }));
+
+  textInput.value = "";
+}
+
+
+/* =========================================
+   16. پایان مکالمه
+========================================= */
+
+function stopConversation() {
+
+  isMicActive = false;
+  isConnected = false;
+  isStarting = false;
+
+  if (processor) {
+    processor.disconnect();
+    processor.onaudioprocess = null;
+    processor = null;
+  }
+
+  if (micSource) {
+    micSource.disconnect();
+    micSource = null;
+  }
+
+  if (micStream) {
+    micStream.getTracks().forEach(track => track.stop());
+    micStream = null;
+  }
+
+  if (socket) {
+    if (
+      socket.readyState === WebSocket.OPEN ||
+      socket.readyState === WebSocket.CONNECTING
+    ) {
+      socket.close(1000, "User ended session");
+    }
+
+    socket = null;
+  }
+
+  updateButtons();
+
+  setStatus("مکالمه پایان یافت.", "");
+
+  addMessage("ارتباط صوتی پایان یافت.", "system");
+}
+
+
+/* =========================================
+   17. رویدادهای دکمه‌ها
+========================================= */
+
+startBtn.addEventListener("click", startConversation);
+
+stopBtn.addEventListener("click", stopConversation);
+
+sendBtn.addEventListener("click", sendTextMessage);
+
+textInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    sendTextMessage();
+  }
 });
 
-const raw = await response.text();
-
-if(!response.ok){
-throw new Error(
-"خطای دریافت توکن: HTTP " +
-response.status + " - " + raw.slice(0,250)
-);
-}
-
-let data;
-
-try{
-data = JSON.parse(raw);
-}catch(e){
-throw new Error("پاسخ Webhook توکن، JSON معتبر نیست.");
-}
-
-/* پشتیبانی از پاسخ مستقیم و ساختارهای تو در تو */
-if(data.body && typeof data.body === "object"){
-data = data.body;
-}
-
-if(data.body && typeof data.body === "object"){
-data = data.body;
-}
-
-const token =
-data.name ||
-data.token ||
-data.value;
-
-if(typeof token !== "string" ||
-!token.startsWith("auth_tokens/")){
-throw new Error(
-"توکن معتبر Gemini در پاسخ Webhook پیدا نشد. فیلد name را بررسی کنید."
-);
-}
-
-return token;
-}
-
-
-/* تعریف ابزار Project Agent */
-
-function getProjectTool(){
-
-return {
-name:"ask_project_agent",
-
-description:
-"برای پاسخ به هر سؤال درباره پروژه‌ها، اطلاعات واقعی، تعداد پروژه‌ها، پیشرفت، تأخیرات، برنامه زمان‌بندی، مقایسه و گزارش مدیریتی حتماً این ابزار را اجرا کن. اطلاعات را حدس نزن.",
-
-parameters:{
-type:"OBJECT",
-properties:{
-question:{
-type:"STRING",
-description:"متن کامل و دقیق سؤال کاربر درباره پروژه‌ها"
-}
-},
-required:["question"]
-}
-};
-}
-
-
-/* ارسال پیام به WebSocket */
-
-function sendRealtime(event){
-
-if(!ws || ws.readyState !== WebSocket.OPEN){
-throw new Error("ارتباط Gemini Live برقرار نیست.");
-}
-
-ws.send(JSON.stringify(event));
-}
-
-
-/* تنظیم اولیه Gemini */
-
-function getSetupMessage(){
-
-const selected = getAgentInfo();
-
-return {
-setup:{
-model:GEMINI_MODEL,
-
-generationConfig:{
-responseModalities:["AUDIO"],
-speechConfig:{
-voiceConfig:{
-prebuiltVoiceConfig:{
-voiceName:"Kore"
-}
-}
-}
-},
-
-systemInstruction:{
-parts:[{
-text:`
-شما دستیار صوتی فارسی جلسات مدیریت پروژه هستید.
-
-همیشه فارسی صحبت کنید.
-لحن شما حرفه‌ای، طبیعی و مدیریتی باشد.
-پاسخ‌ها مختصر، دقیق و قابل فهم باشند.
-
-شما به دو ایجنت پروژه دسترسی دارید.
-
-قوانین:
-1. برای هر سؤال درباره اطلاعات واقعی پروژه‌ها، حتماً ابزار ask_project_agent را اجرا کنید.
-2. تعداد پروژه‌ها، پیشرفت، تأخیر، برنامه، تاریخ‌ها و گزارش‌ها را حدس نزنید.
-3. پاسخ ابزار مرجع اصلی اطلاعات است.
-4. پس از دریافت پاسخ ابزار، نتیجه را به فارسی طبیعی و ترجیحاً صوتی بیان کنید.
-5. برای سؤال عمومی غیرمرتبط با پروژه‌ها می‌توانید مستقیماً پاسخ دهید.
-6. اگر اطلاعات موجود نبود، صریحاً اعلام کنید.
-7. از ساختن اطلاعات و اعداد خودداری کنید.
-8. ایجنت انتخاب‌شده توسط کاربر در حال حاضر: ${selected.name}.
-`
-}]
-},
-
-tools:[{
-functionDeclarations:[getProjectTool()]
-}],
-
-inputAudioTranscription:{},
-outputAudioTranscription:{},
-
-realtimeInputConfig:{
-automaticActivityDetection:{
-disabled:false
-}
-}
-}
-};
-}
-
-
-/* راه‌اندازی WebSocket و انتظار برای Setup */
-
-function connectGemini(token){
-
-return new Promise((resolve,reject)=>{
-
-const socketUrl =
-"wss://generativelanguage.googleapis.com/ws/" +
-"google.ai.generativelanguage.v1beta.GenerativeService." +
-"BidiGenerateContentConstrained?access_token=" +
-encodeURIComponent(token);
-
-ws = new WebSocket(socketUrl);
-
-let setupFinished = false;
-
-const timeout = setTimeout(()=>{
-if(!setupFinished){
-reject(new Error("مهلت اتصال Gemini به پایان رسید."));
-}
-},20000);
-
-ws.onopen = ()=>{
-setStatus("اتصال WebSocket برقرار شد؛ در حال تنظیم Gemini...");
-ws.send(JSON.stringify(getSetupMessage()));
-};
-
-ws.onmessage = async event=>{
-
-try{
-
-const message = JSON.parse(event.data);
-
-if(message.setupComplete){
-
-setupFinished = true;
-clearTimeout(timeout);
-
-connected = true;
-
-resolve();
-
-setStatus("Gemini Live آماده مکالمه است.");
-setConnectionStatus("متصل");
-setVoiceState("آماده شنیدن صدای شما",true);
-
-$("stopBtn").disabled = false;
-$("startBtn").disabled = true;
-
-return;
-}
-
-await handleGeminiMessage(message);
-
-}catch(error){
-console.error("Gemini message error:",error);
-}
-
-};
-
-ws.onerror = ()=>{
-clearTimeout(timeout);
-
-if(!setupFinished){
-reject(new Error("خطا در اتصال WebSocket به Gemini."));
-}
-};
-
-ws.onclose = event=>{
-
-clearTimeout(timeout);
-
-if(connected){
-addMessage(
-"system",
-"قطع ارتباط",
-"ارتباط Gemini قطع شد. کد: " +
-event.code + " " + (event.reason || "")
-);
-}
-
-connected = false;
-
-setConnectionStatus("قطع ارتباط");
-setVoiceState("میکروفون غیرفعال است",false);
-
-$("startBtn").disabled = false;
-$("stopBtn").disabled = true;
-
-};
-
+agentSelect.addEventListener("change", () => {
+  activeAgent = agentSelect.value;
+
+  if (isConnected) {
+    addMessage(
+      "برای تغییر دستیار، مکالمه را پایان دهید و دوباره متصل شوید.",
+      "system"
+    );
+  }
 });
 
-}
-
-
-/* تبدیل Float به PCM شانزده بیتی */
-
-function floatToPCM16(floatData){
-
-const output = new Int16Array(floatData.length);
-
-for(let i=0;i<floatData.length;i++){
-
-let sample = Math.max(-1,Math.min(1,floatData[i]));
-
-output[i] = sample < 0
-? sample * 32768
-: sample * 32767;
-
-}
-
-return output;
-}
-
-
-/* تغییر نرخ نمونه‌برداری به 16000 */
-
-function resampleAudio(input,inputRate,outputRate){
-
-if(inputRate === outputRate){
-return input;
-}
-
-const ratio = inputRate / outputRate;
-const length = Math.floor(input.length / ratio);
-
-const output = new Float32Array(length);
-
-for(let i=0;i<length;i++){
-
-const position = i * ratio;
-const index = Math.floor(position);
-const fraction = position - index;
-
-const a = input[index] || 0;
-const b = input[index+1] || a;
-
-output[i] = a + (b-a)*fraction;
-
-}
-
-return output;
-}
-
-
-/* تبدیل داده باینری به Base64 */
-
-function arrayBufferToBase64(buffer){
-
-const bytes = new Uint8Array(buffer);
-let binary = "";
-
-const chunkSize = 8192;
-
-for(let i=0;i<bytes.length;i+=chunkSize){
-
-binary += String.fromCharCode(
-...bytes.subarray(i,Math.min(i+chunkSize,bytes.length))
-);
-
-}
-
-return btoa(binary);
-}
-
-
-/* راه‌اندازی میکروفون */
-
-async function startMicrophone(){
-
-localStream = await navigator.mediaDevices.getUserMedia({
-
-audio:{
-channelCount:1,
-echoCancellation:true,
-noiseSuppression:true,
-autoGainControl:true
-}
-
+window.addEventListener("beforeunload", () => {
+  if (socket) socket.close();
 });
 
-if(!audioContext){
-audioContext = new AudioContext();
-}
-
-await audioContext.resume();
-
-micSource = audioContext.createMediaStreamSource(localStream);
-
-micProcessor = audioContext.createScriptProcessor(
-4096,1,1
-);
-
-micGain = audioContext.createGain();
-micGain.gain.value = 0;
-
-micProcessor.onaudioprocess = event=>{
-
-if(!connected || !ws ||
-ws.readyState !== WebSocket.OPEN){
-return;
-}
-
-const input = event.inputBuffer.getChannelData(0);
-
-const resampled = resampleAudio(
-input,
-audioContext.sampleRate,
-16000
-);
-
-const pcm = floatToPCM16(resampled);
-
-sendRealtime({
-realtimeInput:{
-audio:{
-mimeType:"audio/pcm;rate=16000",
-data:arrayBufferToBase64(pcm.buffer)
-}
-}
-});
-
-};
-
-micSource.connect(micProcessor);
-micProcessor.connect(micGain);
-micGain.connect(audioContext.destination);
-
-}
-
-
-/* پخش صدای دریافتی Gemini */
-
-function playGeminiAudio(base64,mimeType){
-
-if(!audioContext) return;
-
-const binary = atob(base64);
-
-const bytes = new Uint8Array(binary.length);
-
-for(let i=0;i<binary.length;i++){
-bytes[i] = binary.charCodeAt(i);
-}
-
-const pcm = new Int16Array(
-bytes.buffer,
-bytes.byteOffset,
-Math.floor(bytes.byteLength/2)
-);
-
-const sampleRateMatch =
-(mimeType || "").match(/rate=(\d+)/i);
-
-const sampleRate = sampleRateMatch
-? Number(sampleRateMatch[1])
-: 24000;
-
-const audioBuffer = audioContext.createBuffer(
-1,
-pcm.length,
-sampleRate
-);
-
-const channel = audioBuffer.getChannelData(0);
-
-for(let i=0;i<pcm.length;i++){
-channel[i] = pcm[i] / 32768;
-}
-
-const source = audioContext.createBufferSource();
-
-source.buffer = audioBuffer;
-source.connect(audioContext.destination);
-
-const now = audioContext.currentTime;
-
-if(playbackTime < now){
-playbackTime = now + 0.05;
-}
-
-source.start(playbackTime);
-
-playbackTime += audioBuffer.duration;
-
-activeAudioSources.add(source);
-
-source.onended = ()=>{
-activeAudioSources.delete(source);
-};
-
-}
-
-
-/* پردازش پیام‌های Gemini */
-
-async function handleGeminiMessage(message){
-
-const content = message.serverContent;
-
-if(content){
-
-if(content.inputTranscription?.text){
-
-addMessage(
-"user",
-"مدیر جلسه",
-content.inputTranscription.text
-);
-
-}
-
-if(content.outputTranscription?.text){
-
-addMessage(
-"agent-message",
-"دستیار هوشمند",
-content.outputTranscription.text
-);
-
-}
-
-if(content.modelTurn?.parts){
-
-for(const part of content.modelTurn.parts){
-
-if(part.inlineData?.data &&
-part.inlineData.mimeType?.startsWith("audio/")){
-
-playGeminiAudio(
-part.inlineData.data,
-part.inlineData.mimeType
-);
-
-}
-
-}
-
-}
-
-if(content.turnComplete){
-setVoiceState("آماده شنیدن سؤال بعدی",true);
-}
-
-}
-
-if(message.toolCall?.functionCalls){
-
-for(const call of message.toolCall.functionCalls){
-
-await executeProjectTool(call);
-
-}
-
-}
-
-if(message.goAway){
-setStatus("Gemini اعلام کرده اتصال به‌زودی پایان می‌یابد.");
-}
-
-if(message.error){
-addMessage(
-"system",
-"خطای Gemini",
-JSON.stringify(message.error)
-);
-}
-
-}
-
-
-/* ارسال درخواست به Project Agent */
-
-async function callProjectAgent(question){
-
-const selected = getAgentInfo();
-
-const response = await fetch(
-$("webhookUrl").value.trim(),
-{
-method:"POST",
-headers:{
-"Content-Type":"text/plain"
-},
-body:JSON.stringify({
-message:question,
-agent:selected.agent,
-agent_name:selected.name,
-session:sessionId
-})
-}
-);
-
-const raw = await response.text();
-
-if(!response.ok){
-throw new Error(
-"خطای Project Agent: HTTP " + response.status
-);
-}
-
-let data;
-
-try{
-data = JSON.parse(raw);
-}catch(e){
-data = {output:raw};
-}
-
-if(data.body && typeof data.body === "object"){
-data = data.body;
-}
-
-const reply =
-data.reply ??
-data.response ??
-data.text ??
-data.output ??
-data.answer ??
-data.message ??
-raw;
-
-if(typeof reply === "object"){
-return JSON.stringify(reply);
-}
-
-return String(reply);
-}
-
-
-/* اجرای ابزار فراخوانی‌شده توسط Gemini */
-
-async function executeProjectTool(call){
-
-if(call.name !== "ask_project_agent"){
-return;
-}
-
-if(busy){
-return;
-}
-
-busy = true;
-
-try{
-
-setStatus("در حال دریافت اطلاعات از ایجنت پروژه...");
-
-let args = call.args || {};
-
-if(typeof args === "string"){
-args = JSON.parse(args);
-}
-
-const question = String(args.question || "").trim();
-
-if(!question){
-throw new Error("سؤال ارسال‌شده به ابزار خالی است.");
-}
-
-const selected = getAgentInfo();
-
-const reply = await callProjectAgent(question);
-
-addMessage(
-"agent-message",
-selected.name,
-reply
-);
-
-sendRealtime({
-toolResponse:{
-functionResponses:[{
-id:call.id,
-name:call.name,
-response:{
-result:reply
-}
-}]
-}
-});
-
-setStatus("اطلاعات دریافت شد؛ Gemini در حال ارائه پاسخ صوتی است.");
-
-}catch(error){
-
-console.error(error);
-
-try{
-
-sendRealtime({
-toolResponse:{
-functionResponses:[{
-id:call.id,
-name:call.name,
-response:{
-error:error.message
-}
-}]
-}
-});
-
-}catch(e){}
-
-addMessage(
-"system",
-"خطای دریافت اطلاعات",
-error.message
-);
-
-setStatus(error.message);
-
-}finally{
-
-busy = false;
-
-}
-
-}
-
-
-/* شروع مکالمه صوتی */
-
-async function startRealtime(){
-
-if(connected || connecting){
-return;
-}
-
-if(!navigator.mediaDevices?.getUserMedia){
-setStatus("برای استفاده از میکروفون باید صفحه با HTTPS باز شود.");
-return;
-}
-
-if(!saveSettings()){
-return;
-}
-
-connecting = true;
-$("startBtn").disabled = true;
-
-try{
-
-setStatus("در حال دریافت توکن موقت Gemini...");
-
-const token = await getRealtimeToken();
-
-setStatus("توکن دریافت شد؛ در حال اتصال به Gemini Live...");
-
-await connectGemini(token);
-
-setStatus("در حال فعال‌سازی میکروفون...");
-
-await startMicrophone();
-
-setStatus("جلسه صوتی برقرار شد. صحبت کنید.");
-
-setVoiceState("در حال شنیدن صحبت شما",true);
-
-}catch(error){
-
-console.error(error);
-
-addMessage(
-"system",
-"خطای اتصال",
-error.message
-);
-
-setStatus("اتصال ناموفق بود: " + error.message);
-
-await stopRealtime(false);
-
-}finally{
-
-connecting = false;
-
-}
-
-}
-
-
-/* ارسال سؤال متنی */
-
-async function sendMessage(){
-
-if(requestInProgress){
-return;
-}
-
-const message = $("messageInput").value.trim();
-
-if(!message){
-setStatus("متن پرسش را وارد کنید.");
-return;
-}
-
-$("messageInput").value = "";
-
-addMessage("user","مدیر جلسه",message);
-
-if(connected){
-
-try{
-
-sendRealtime({
-clientContent:{
-turns:[{
-role:"user",
-parts:[{text:message}]
-}],
-turnComplete:true
-}
-});
-
-setStatus("سؤال متنی به Gemini Live ارسال شد.");
-
-}catch(error){
-
-setStatus(error.message);
-
-}
-
-return;
-
-}
-
-if(!saveSettings()){
-return;
-}
-
-requestInProgress = true;
-$("sendBtn").disabled = true;
-
-try{
-
-setStatus("در حال ارسال سؤال به Project Agent...");
-
-const reply = await callProjectAgent(message);
-
-addMessage(
-"agent-message",
-getAgentInfo().name,
-reply
-);
-
-setStatus("پاسخ ایجنت دریافت شد.");
-
-}catch(error){
-
-addMessage(
-"system",
-"خطا",
-error.message
-);
-
-setStatus(error.message);
-
-}finally{
-
-requestInProgress = false;
-$("sendBtn").disabled = false;
-
-}
-
-}
-
-
-/* توقف صدای خروجی */
-
-function stopSpeaking(){
-
-for(const source of activeAudioSources){
-
-try{
-source.stop();
-}catch(e){}
-
-}
-
-activeAudioSources.clear();
-
-playbackTime = audioContext
-? audioContext.currentTime
-: 0;
-
-}
-
-
-/* پایان کامل جلسه */
-
-async function stopRealtime(showMessage=true){
-
-connected = false;
-connecting = false;
-busy = false;
-
-if(micProcessor){
-micProcessor.disconnect();
-micProcessor.onaudioprocess = null;
-micProcessor = null;
-}
-
-if(micSource){
-micSource.disconnect();
-micSource = null;
-}
-
-if(micGain){
-micGain.disconnect();
-micGain = null;
-}
-
-if(localStream){
-
-localStream.getTracks().forEach(track=>{
-track.stop();
-});
-
-localStream = null;
-
-}
-
-stopSpeaking();
-
-if(ws){
-
-const oldSocket = ws;
-ws = null;
-
-try{
-oldSocket.close(1000,"User ended session");
-}catch(e){}
-
-}
-
-$("startBtn").disabled = false;
-$("stopBtn").disabled = true;
-
-setConnectionStatus("قطع ارتباط");
-setVoiceState("میکروفون غیرفعال است",false);
-
-if(showMessage){
-setStatus("مکالمه صوتی پایان یافت.");
-}
-
-}
-
-
-/* پاک کردن مکالمه */
-
-function clearConversation(){
-
-$("conversation").innerHTML = "";
-setStatus("متن مکالمه پاک شد.");
-
-}
-
-
-/* ارسال با Enter */
-
-$("messageInput").addEventListener("keydown",event=>{
-
-if(event.key === "Enter"){
-event.preventDefault();
-sendMessage();
-}
-
-});
-
-
-/* خروج از صفحه */
-
-window.addEventListener("pagehide",()=>{
-
-if(localStream){
-localStream.getTracks().forEach(track=>track.stop());
-}
-
-if(ws){
-ws.close();
-}
-
-});
+updateButtons();
 
 </script>
-
 </body>
 </html>
