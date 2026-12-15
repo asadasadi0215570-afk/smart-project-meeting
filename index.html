@@ -37,7 +37,6 @@
       line-height: 1.75;
     }
 
-    /* هدر سازمانی */
     .topbar {
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 60%, var(--blue-600) 100%);
       color: #fff;
@@ -106,7 +105,6 @@
       100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
 
-    /* چیدمان اصلی */
     .container {
       max-width: 1200px;
       margin: 24px auto 48px;
@@ -139,7 +137,6 @@
       justify-content: space-between;
     }
 
-    /* انتخاب دستیارها */
     .agent-list {
       display: flex;
       flex-direction: column;
@@ -199,7 +196,6 @@
       line-height: 1.65;
     }
 
-    /* کنترل صوتی */
     .voice-box {
       background: linear-gradient(145deg, var(--navy-950), var(--navy-800));
       color: #fff;
@@ -253,7 +249,6 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    /* تنظیمات */
     details summary {
       cursor: pointer;
       font-size: 13.5px;
@@ -290,7 +285,6 @@
       box-shadow: 0 0 0 3px rgba(43, 125, 233, 0.14);
     }
 
-    /* فضای گفتگو */
     .chat-panel {
       display: flex;
       flex-direction: column;
@@ -305,12 +299,6 @@
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
-    }
-
-    .active-agent-banner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .active-agent-banner h2 {
@@ -461,7 +449,7 @@
           <label for="webhookUrl">آدرس Webhook دستیارها</label>
           <input id="webhookUrl" type="url" dir="ltr" />
 
-          <label for="tokenWebhookUrl">آدرس Webhook توکن صوتی</label>
+          <label for="tokenWebhookUrl">آدرس Webhook توکن صوتی (Gemini Live)</label>
           <input id="tokenWebhookUrl" type="url" dir="ltr" />
 
           <div class="btn-row" style="margin-top: 12px;">
@@ -500,8 +488,8 @@
 
   <script>
     /**
-     * رجیستری ایجنت‌ها: برای افزودن ایجنت‌های آینده (گزارش‌گیری، جلسات، ریسک و...)
-     * کافی است یک آیتم جدید به این آرایه اضافه کنید.
+     * رجیستری ایجنت‌ها: برای افزودن ایجنت‌های آینده (گزارش‌گیری، جلسات، پیگیری مصوبات، تحلیل عملکرد، ریسک و...)
+     * کافی است یک آبجکت جدید به این آرایه اضافه کنید.
      */
     const AGENTS_CONFIG = [
       {
@@ -532,6 +520,9 @@
 
     const DEFAULT_PROJECT_URL = "https://akbari021.app.n8n.cloud/webhook/project-agent";
     const DEFAULT_TOKEN_URL = "https://akbari021.app.n8n.cloud/webhook/meeting-token";
+    const GEMINI_LIVE_MODEL = "models/gemini-3.8-live";
+    const GEMINI_LIVE_WS_URL =
+      "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
 
     const $ = id => document.getElementById(id);
 
@@ -539,13 +530,19 @@
     let sessionId = localStorage.getItem("pmSessionId") || ("pm-session-" + Date.now());
     localStorage.setItem("pmSessionId", sessionId);
 
-    let pc = null;
-    let dc = null;
-    let localStream = null;
-    let remoteAudio = null;
+    // وضعیت مکالمه متنی و صوتی
+    let textSending = false;
     let voiceConnected = false;
     let toolBusy = false;
-    let textSending = false;
+    let liveWs = null;
+    let micStream = null;
+    let inputAudioCtx = null;
+    let micProcessor = null;
+    let playbackAudioCtx = null;
+    let nextPlayTime = 0;
+    let activeSources = [];
+    let currentUserTranscript = "";
+    let currentAgentTranscript = "";
 
     function getHistoryKey() {
       return `pmChatHistory_${sessionId}`;
@@ -708,6 +705,8 @@
       return true;
     }
 
+    /* ---------------- ارتباط با Workflow اصلی پروژه‌ها ---------------- */
+
     async function callProjectAgentApi(message) {
       const agent = getSelectedAgent();
       const url = $("webhookUrl").value.trim();
@@ -765,119 +764,254 @@
       }
     }
 
-    async function getRealtimeToken() {
+    /* ---------------- دریافت توکن موقت Gemini Live از n8n ---------------- */
+
+    async function getGeminiLiveToken() {
       const res = await fetch($("tokenWebhookUrl").value.trim(), {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({ session: sessionId, agent: selectedAgentId })
       });
+
       const raw = await res.text();
-      if (!res.ok) throw new Error(`خطای دریافت توکن (${res.status}): ${raw.slice(0, 200)}`);
-      let data = JSON.parse(raw);
-      if (data.body && typeof data.body === "object") data = data.body;
-      const token = data.value || data.client_secret?.value;
-      if (!token) throw new Error("توکن موقت در پاسخ دریافت نشد.");
+      if (!res.ok) {
+        throw new Error(`خطای دریافت توکن (${res.status}): ${raw.slice(0, 220)}`);
+      }
+
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error("پاسخ Webhook توکن JSON معتبر نیست.");
+      }
+
+      if (data.body && typeof data.body === "object") {
+        data = data.body;
+      }
+
+      const token = data.name || data.value || data.token;
+      if (!token) {
+        throw new Error("فیلد توکن (name) در پاسخ n8n یافت نشد.");
+      }
       return token;
     }
 
-    function sendRealtimeEvent(payload) {
-      if (!dc || dc.readyState !== "open") return;
-      dc.send(JSON.stringify(payload));
+    /* ---------------- ابزارهای صوتی PCM برای Gemini Live ---------------- */
+
+    function float32ToInt16Base64(float32Array) {
+      const int16 = new Int16Array(float32Array.length);
+      for (let i = 0; i < float32Array.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[i]));
+        int16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      const bytes = new Uint8Array(int16.buffer);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
     }
+
+    function downsampleBuffer(buffer, inputRate, targetRate = 16000) {
+      if (targetRate === inputRate) return buffer;
+      const ratio = inputRate / targetRate;
+      const newLength = Math.round(buffer.length / ratio);
+      const result = new Float32Array(newLength);
+      let offsetResult = 0;
+      let offsetBuffer = 0;
+      while (offsetResult < result.length) {
+        const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+        let accum = 0;
+        let count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+          accum += buffer[i];
+          count++;
+        }
+        result[offsetResult] = count > 0 ? accum / count : 0;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return result;
+    }
+
+    function playPcm24kBase64(base64Data) {
+      if (!playbackAudioCtx) {
+        playbackAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+        nextPlayTime = playbackAudioCtx.currentTime;
+      }
+      if (playbackAudioCtx.state === "suspended") {
+        playbackAudioCtx.resume();
+      }
+
+      const binary = atob(base64Data);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const int16 = new Int16Array(bytes.buffer);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) {
+        float32[i] = int16[i] / 32768;
+      }
+
+      const audioBuffer = playbackAudioCtx.createBuffer(1, float32.length, 24000);
+      audioBuffer.getChannelData(0).set(float32);
+
+      const source = playbackAudioCtx.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(playbackAudioCtx.destination);
+
+      const startAt = Math.max(playbackAudioCtx.currentTime, nextPlayTime);
+      source.start(startAt);
+      nextPlayTime = startAt + audioBuffer.duration;
+
+      activeSources.push(source);
+      source.onended = () => {
+        activeSources = activeSources.filter(s => s !== source);
+      };
+    }
+
+    function stopSpeaking() {
+      activeSources.forEach(src => {
+        try { src.stop(); } catch {}
+      });
+      activeSources = [];
+      if (playbackAudioCtx) {
+        nextPlayTime = playbackAudioCtx.currentTime;
+      }
+    }
+
+    /* ---------------- شروع و مدیریت نشست صوتی Gemini Live ---------------- */
 
     async function startRealtime() {
       if (voiceConnected) return;
       if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus("دسترسی به میکروفون نیازمند HTTPS یا localhost است.");
+        setStatus("دسترسی به میکروفون نیازمند اجرای صفحه روی HTTPS یا localhost است.");
         return;
       }
       if (!saveSettings()) return;
 
       $("startVoiceBtn").disabled = true;
-      setStatus("در حال برقراری ارتباط صوتی...");
+      setStatus("در حال دریافت توکن موقت Gemini Live از n8n...");
 
       try {
-        const token = await getRealtimeToken();
-        pc = new RTCPeerConnection();
-        remoteAudio = document.createElement("audio");
-        remoteAudio.autoplay = true;
-        remoteAudio.playsInline = true;
-        document.body.appendChild(remoteAudio);
+        const token = await getGeminiLiveToken();
+        const wsUrl = `${GEMINI_LIVE_WS_URL}?access_token=${encodeURIComponent(token)}`;
 
-        pc.ontrack = async ev => {
-          remoteAudio.srcObject = ev.streams[0];
-          try { await remoteAudio.play(); } catch {}
-        };
+        setStatus("در حال اتصال به نشست صوتی زنده...");
+        liveWs = new WebSocket(wsUrl);
 
-        pc.onconnectionstatechange = () => {
-          if (!pc) return;
-          if (pc.connectionState === "connected") {
-            setConnectionUI("متصل به مکالمه صوتی", true);
-            setVoiceUI("مکالمه صوتی زنده فعال است", true);
-          } else if (["failed", "disconnected"].includes(pc.connectionState)) {
-            setConnectionUI("قطع ارتباط", false);
-          }
-        };
-
-        dc = pc.createDataChannel("oai-events");
-        dc.onopen = () => {
-          voiceConnected = true;
-          $("stopVoiceBtn").disabled = false;
-          setVoiceUI("در حال گوش دادن...", true);
-
+        liveWs.onopen = async () => {
           const activeAgent = getSelectedAgent();
-          sendRealtimeEvent({
-            type: "session.update",
-            session: {
-              type: "realtime",
-              instructions: `شما دستیار صوتی فارسی «${activeAgent.name}» هستید. همیشه به زبان فارسی طبیعی، دقیق و مختصر صحبت کنید. برای هر پرسش درباره پروژه‌ها، پیشرفت، تأخیر، زمان‌بندی یا گزارش، حتماً ابزار ask_project_agent را فراخوانی کنید و هرگز داده‌ای را حدس نزنید.`,
-              tools: [{
-                type: "function",
-                name: "ask_project_agent",
-                description: "دریافت اطلاعات و تحلیل واقعی پروژه‌ها از سامانه مدیریت پروژه",
-                parameters: {
-                  type: "object",
-                  properties: { question: { type: "string" } },
-                  required: ["question"],
-                  additionalProperties: false
+
+          // ارسال تنظیمات نشست و تعریف ابزار اتصال به Project Agent
+          liveWs.send(JSON.stringify({
+            setup: {
+              model: GEMINI_LIVE_MODEL,
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: "Aoede" }
+                  }
                 }
-              }],
-              tool_choice: "auto",
-              output_modalities: ["audio"],
-              audio: {
-                input: { turn_detection: { type: "server_vad", interrupt_response: true } },
-                output: { voice: "alloy" }
-              }
+              },
+              systemInstruction: {
+                parts: [{
+                  text: `شما دستیار صوتی فارسی «${activeAgent.name}» در سامانه هوشمند مدیریت پروژه هستید. همیشه به زبان فارسی رسمی، طبیعی، حرفه‌ای و مختصر صحبت کنید. برای هر پرسش درباره اطلاعات پروژه‌ها، پیشرفت واقعی و برنامه‌ای، تأخیر، انحراف، تاریخ‌ها یا گزارش مدیریتی حتماً تابع ask_project_agent را فراخوانی کنید و هرگز داده‌ای را حدس نزنید. پس از دریافت خروجی تابع، نتیجه را به زبان فارسی روان و مدیریتی بیان کنید.`
+                }]
+              },
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              tools: [{
+                functionDeclarations: [{
+                  name: "ask_project_agent",
+                  description: "دریافت اطلاعات و تحلیل واقعی پروژه‌ها، وضعیت پیشرفت، انحراف و گزارش‌های مدیریتی از سامانه n8n",
+                  parameters: {
+                    type: "OBJECT",
+                    properties: {
+                      question: {
+                        type: "STRING",
+                        description: "متن کامل و دقیق سؤال کاربر درباره پروژه‌ها"
+                      }
+                    },
+                    required: ["question"]
+                  }
+                }]
+              }]
+            }
+          }));
+
+          // فعال‌سازی میکروفون و ارسال جریان صوتی PCM 16kHz
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
             }
           });
+
+          inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = inputAudioCtx.createMediaStreamSource(micStream);
+          micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
+
+          micProcessor.onaudioprocess = e => {
+            if (!voiceConnected || !liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+            const rawFloat = e.inputBuffer.getChannelData(0);
+            const pcm16k = downsampleBuffer(rawFloat, inputAudioCtx.sampleRate, 16000);
+            const b64 = float32ToInt16Base64(pcm16k);
+
+            liveWs.send(JSON.stringify({
+              realtimeInput: {
+                mediaChunks: [{
+                  mimeType: "audio/pcm;rate=16000",
+                  data: b64
+                }]
+              }
+            }));
+          };
+
+          source.connect(micProcessor);
+          micProcessor.connect(inputAudioCtx.destination);
+
+          voiceConnected = true;
+          $("stopVoiceBtn").disabled = false;
+          setConnectionUI("متصل به Gemini Live", true);
+          setVoiceUI("مکالمه صوتی فعال است — صحبت کنید", true);
+          setStatus("مکالمه صوتی زنده برقرار شد.");
         };
 
-        dc.onmessage = ev => {
-          try { handleRealtimeEvent(JSON.parse(ev.data)); } catch {}
-        };
-
-        localStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-        });
-        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-
-        const sdpRes = await fetch("https://api.openai.com/v1/realtime/calls", {
-          method: "POST",
-          body: offer.sdp,
-          headers: {
-            Authorization: "Bearer " + token,
-            "Content-Type": "application/sdp"
+        liveWs.onmessage = async event => {
+          let payloadText = event.data;
+          if (payloadText instanceof Blob) {
+            payloadText = await payloadText.text();
           }
-        });
 
-        if (!sdpRes.ok) {
-          throw new Error(`خطای Realtime (${sdpRes.status}): ${(await sdpRes.text()).slice(0, 250)}`);
-        }
+          let msg;
+          try {
+            msg = JSON.parse(payloadText);
+          } catch {
+            return;
+          }
 
-        await pc.setRemoteDescription({ type: "answer", sdp: await sdpRes.text() });
+          await handleGeminiLiveMessage(msg);
+        };
+
+        liveWs.onerror = () => {
+          appendMessage("system", "خطای اتصال صوتی", "ارتباط WebSocket با Gemini Live دچار خطا شد.");
+          setStatus("خطا در اتصال صوتی.");
+        };
+
+        liveWs.onclose = event => {
+          const reason = event.reason ? ` (${event.reason})` : "";
+          if (voiceConnected) {
+            setStatus("ارتباط صوتی بسته شد" + reason);
+          }
+          stopRealtime(false);
+        };
       } catch (err) {
         appendMessage("system", "خطای مکالمه صوتی", err.message);
         setStatus(err.message);
@@ -885,66 +1019,115 @@
       }
     }
 
-    async function handleRealtimeEvent(ev) {
-      if (ev.type === "input_audio_buffer.speech_started") {
-        setVoiceUI("در حال شنیدن صدای شما...", true);
-      } else if (ev.type === "input_audio_buffer.speech_stopped") {
-        setVoiceUI("در حال تحلیل صحبت...", true);
-      } else if (ev.type === "conversation.item.input_audio_transcription.completed" && ev.transcript) {
-        appendMessage("user", "شما (صوتی)", ev.transcript);
-      } else if (ev.type === "response.output_audio_transcript.done" && ev.transcript) {
-        appendMessage("agent", getSelectedAgent().name + " (صوتی)", ev.transcript);
-      } else if (ev.type === "response.function_call_arguments.done" && ev.name === "ask_project_agent") {
+    async function handleGeminiLiveMessage(msg) {
+      // پردازش محتوای سرور (صدا و رونویسی)
+      if (msg.serverContent) {
+        const sc = msg.serverContent;
+
+        if (sc.interrupted) {
+          stopSpeaking();
+          setVoiceUI("در حال شنیدن صحبت جدید...", true);
+        }
+
+        if (sc.inputTranscription?.text) {
+          currentUserTranscript += sc.inputTranscription.text;
+          setVoiceUI("در حال شنیدن صحبت شما...", true);
+        }
+
+        if (sc.outputTranscription?.text) {
+          currentAgentTranscript += sc.outputTranscription.text;
+          setVoiceUI("در حال پاسخ صوتی...", true);
+        }
+
+        const parts = sc.modelTurn?.parts || [];
+        for (const part of parts) {
+          if (part.inlineData?.data && part.inlineData?.mimeType?.startsWith("audio/pcm")) {
+            playPcm24kBase64(part.inlineData.data);
+          }
+        }
+
+        if (sc.turnComplete) {
+          if (currentUserTranscript.trim()) {
+            appendMessage("user", "شما (صوتی)", currentUserTranscript.trim());
+            currentUserTranscript = "";
+          }
+          if (currentAgentTranscript.trim()) {
+            appendMessage("agent", getSelectedAgent().name + " (صوتی)", currentAgentTranscript.trim());
+            currentAgentTranscript = "";
+          }
+          if (voiceConnected) {
+            setVoiceUI("آماده شنیدن سؤال بعدی", true);
+          }
+        }
+      }
+
+      // پردازش فراخوانی ابزار ask_project_agent
+      if (msg.toolCall?.functionCalls?.length) {
         if (toolBusy) return;
         toolBusy = true;
-        try {
-          const { question } = JSON.parse(ev.arguments || "{}");
-          const answer = await callProjectAgentApi(question || "");
-          sendRealtimeEvent({
-            type: "conversation.item.create",
-            item: {
-              type: "function_call_output",
-              call_id: ev.call_id,
-              output: JSON.stringify({ success: true, answer })
+        setVoiceUI("در حال استعلام اطلاعات از سامانه پروژه...", true);
+
+        const functionResponses = [];
+        for (const call of msg.toolCall.functionCalls) {
+          if (call.name === "ask_project_agent") {
+            try {
+              const question = call.args?.question || "";
+              const answer = await callProjectAgentApi(question);
+              functionResponses.push({
+                id: call.id,
+                name: call.name,
+                response: { result: answer }
+              });
+            } catch (err) {
+              functionResponses.push({
+                id: call.id,
+                name: call.name,
+                response: { error: err.message }
+              });
             }
-          });
-          sendRealtimeEvent({ type: "response.create" });
-        } catch (err) {
-          sendRealtimeEvent({
-            type: "conversation.item.create",
-            item: {
-              type: "function_call_output",
-              call_id: ev.call_id,
-              output: JSON.stringify({ success: false, error: err.message })
-            }
-          });
-          sendRealtimeEvent({ type: "response.create" });
-        } finally {
-          toolBusy = false;
+          }
         }
-      } else if (ev.type === "response.done" && voiceConnected) {
-        setVoiceUI("آماده شنیدن سؤال بعدی", true);
+
+        if (liveWs && liveWs.readyState === WebSocket.OPEN && functionResponses.length) {
+          liveWs.send(JSON.stringify({
+            toolResponse: { functionResponses }
+          }));
+        }
+        toolBusy = false;
       }
     }
 
     async function stopRealtime(showMsg = true) {
       voiceConnected = false;
       toolBusy = false;
-      if (dc) { try { dc.close(); } catch {} dc = null; }
-      if (pc) { try { pc.close(); } catch {} pc = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      if (remoteAudio) { remoteAudio.pause(); remoteAudio.srcObject = null; remoteAudio.remove(); remoteAudio = null; }
+      currentUserTranscript = "";
+      currentAgentTranscript = "";
+
+      stopSpeaking();
+
+      if (micProcessor) {
+        try { micProcessor.disconnect(); } catch {}
+        micProcessor = null;
+      }
+      if (inputAudioCtx) {
+        try { await inputAudioCtx.close(); } catch {}
+        inputAudioCtx = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (liveWs) {
+        try { liveWs.close(); } catch {}
+        liveWs = null;
+      }
+
       $("startVoiceBtn").disabled = false;
       $("stopVoiceBtn").disabled = true;
       setConnectionUI("آماده اتصال", false);
       setVoiceUI("میکروفون غیرفعال است", false);
-      if (showMsg) setStatus("مکالمه صوتی پایان یافت.");
-    }
-
-    function stopSpeaking() {
-      if (remoteAudio) {
-        remoteAudio.pause();
-        remoteAudio.srcObject = null;
+      if (showMsg) {
+        setStatus("مکالمه صوتی پایان یافت.");
       }
     }
 
@@ -953,6 +1136,10 @@
         e.preventDefault();
         sendTextMessage();
       }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      stopRealtime(false);
     });
 
     $("webhookUrl").value = localStorage.getItem("projectWebhook") || DEFAULT_PROJECT_URL;
